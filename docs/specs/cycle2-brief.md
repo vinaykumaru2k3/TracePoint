@@ -1,6 +1,6 @@
 # Cycle 2 brief: from watching to producing
 
-Status: draft for confirmation (shape, 2026-11-24). No code yet. Each milestone below gets its own plan in `docs/plans/` and one branch and PR, as in cycle 1.
+Status: C1 built (predict mode, branch `c1-predict-mode`); C2 to C4 not started. Each milestone below gets its own plan in `docs/plans/` and one branch and PR, as in cycle 1.
 
 ## 1. Job and audience
 
@@ -152,8 +152,23 @@ Stay inside the existing world: the debugger look in warm graphite, JetBrains Mo
 - Practice never runs code;
 - calm tone only.
 
+**Settled in C1: the exact decision-step selection per kit.** Each lesson's `predict` asks before the move `i → i+1` only, never before the problem step or into the recap, and `spaced(steps, i, gap, …)` keeps at least `gap` moves between questions. The truth is read from `steps[i + 1]`.
+
+| Kit / lessons | Asks before | Question | Gap |
+|---|---|---|---|
+| sortkit: bubble, insertion, quick | a `check` (compare) | "Do x and y swap?" / "Does x shift right?" / "Does x join the left part?" Yes/No; quick also "Which index does the pivot land at?" | 3 |
+| sortkit: selection, merge, counting | a `check` that moves the minimum, or a value placed (`placedAsk`) | "Does the minimum change?" and which value is placed next | 3 |
+| dpkit: fibonacci, climbing-stairs, coin-change, knapsack, lcs, edit-distance | a cell write (`cellAsk`: the one cell that changes) | "What goes in this cell?"; fibonacci also "fib(k) was called. What happens next?" (base case, memo hit or a call); coin-change also "Does dp[a] drop?" and the traceback coin | 3 (fib, stairs, coins), 4 (2D tables) |
+| dpkit: bit-manipulation, greedy-intervals | the result write / a take-or-skip `check` | "What is a op b?", "Is n a power of two?" / "Is this interval taken?" | 2 |
+| graphkit: bfs, dfs, topological-sort | a dequeue or visit; a neighbour `check` | "Which node leaves the queue / is placed next?", "Is x new to the search?" | 4 |
+| graphkit: dijkstra, kruskal-and-prim | a relax `check`/`add`; an edge test | "Does dist[x] drop?", "Is edge u-v kept?", "Which node does Prim add next?" | 4 |
+| graphkit: union-find, representations | after the two finds; an `add` or list read | "Are a and b connected?", "What does union do?" / "What is v's list after it?", "Which node is entry k?" | 3 |
+| treekit: bst, avl-rotations, tree-traversals, trie, autocomplete, segment-tree | a descent `check`, a leaf `add`, a write, a letter walk, a query node | "Which way does it go?", "What fix does the tree need?", "Which node is written next?", "Does the node have child c?", "How many new nodes?", "What happens at this node?" | 3 to 4 |
+| treekit: binary-heap, heap-sort | a sift `check` | "Does v swap up / down?" Yes/No | 3 |
+| hashkit: hash-table-chaining, open-addressing | the op that hashes its key (`homeAsk`) | "Which bucket / slot does k start at?" | 3 |
+| askkit row/list lessons: arrays, strings, two-pointers, sliding-window, prefix-sums, big-o, linear and binary search, stack, queue, deque, linked lists, fast-and-slow, two-sum, call-stack, backtracking, n-queens | the lesson's one decision kind (`check`, `move`, `remove`, `peek`, `found`) | one template each: "Which half is kept?", "Which value comes back?", "Which pointer is written next?", "Do they meet?", "Is that square safe?" and so on | 1 (binary search) to 4 |
+
 **Open, to settle in each milestone's plan:**
-- the exact decision-step selection per kit;
 - which 12 lessons get fill-the-line first;
 - the 30 practice problems and their wording;
 - whether a check score appears in the explorer at all, or only on the lesson head.
