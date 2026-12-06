@@ -39,7 +39,8 @@ const theory: LessonTheory = {
     "Forgetting to update heights after a rotation. Update the node that moved down first, then the node that moved up.",
     "Using one rotation for a zig-zag. It moves the problem to the other side. LR and RL need two rotations.",
     "Mixing up the sign of the balance factor. Pick left minus right, or right minus left, and use it in every check."
-  ]
+  ],
+  bug: { ask: "After an insert, several nodes on the path are unbalanced. Which one does the AVL fix repair first?", right: "lowest", wrong: "highest" }
 };
 
 export default theory;

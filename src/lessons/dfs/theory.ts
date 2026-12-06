@@ -37,7 +37,8 @@ const theory: LessonTheory = {
     "Marking a node seen ~~after its recursive call~~. Loops then call it again before it is marked. Mark it on entry.",
     "Expecting DFS to find shortest paths. It finds a path, and the first one it finds can be the longest.",
     "Assuming one call reaches every node. A graph in pieces needs DFS started again from each unseen node."
-  ]
+  ],
+  bug: { ask: "In recursive DFS, when should a node be marked seen?", right: "on entry", wrong: "after its recursive call" }
 };
 
 export default theory;

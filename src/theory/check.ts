@@ -1,4 +1,5 @@
-import { parseInline } from "./inline";
+import { OPTION_MAX } from "../engine/ask";
+import { parseInline, struckSpans } from "./inline";
 import type { Guide, Inline, LessonTheory } from "./types";
 
 const BANNED = ["simply", "obviously", "clearly", "just", "trivial", "trivially", "easy"];
@@ -28,7 +29,8 @@ export function checkText(text: Inline, where: string, links: Set<string>): stri
   for (const w of BANNED) {
     if (new RegExp(`\\b${w}\\b`, "i").test(outside)) errs.push(`${where}: banned word "${w}"`);
   }
-  if (outside.includes("!")) errs.push(`${where}: exclamation mark`);
+  /* The factorial in a cost such as O(n!) is notation, not an exclamation mark. */
+  if (outside.replace(/O\([^)]*\)/g, "").includes("!")) errs.push(`${where}: exclamation mark`);
   for (const k of tokens) {
     if (k.t === "link" && !links.has(k.target)) errs.push(`${where}: unknown link "${k.target}"`);
   }
@@ -86,8 +88,10 @@ export function checkTheory(t: LessonTheory, where: string, links: Set<string>):
   e.push(...atLeast(3, t.steps.length, "steps", where));
   t.steps.forEach((s, i) => text(s, `steps[${i}]`));
   (t.ops ?? []).forEach((r, i) => {
-    if (r.length !== 3) e.push(`${where} ops: row ${i} has ${r.length} cells, need 3`);
-    r.forEach((c, j) => text(c, `ops[${i}][${j}]`));
+    if (r.length !== 3 && r.length !== 4) e.push(`${where} ops: row ${i} has ${r.length} cells, need 3 or 4`);
+    const [op, cost, note, wrong] = r;
+    [op, cost, note].forEach((c, j) => text(c, `ops[${i}][${j}]`));
+    (wrong ?? []).forEach((c, k) => text(c, `ops[${i}][3][${k}]`));
   });
   e.push(...atLeast(2, t.useWhen.length, "useWhen", where));
   t.useWhen.forEach((s, i) => text(s, `useWhen[${i}]`));
@@ -97,5 +101,14 @@ export function checkTheory(t: LessonTheory, where: string, links: Set<string>):
   t.example.forEach((s, i) => text(s, `example[${i}]`));
   e.push(...atLeast(2, t.pitfalls.length, "pitfalls", where));
   t.pitfalls.forEach((s, i) => text(s, `pitfalls[${i}]`));
+  if (t.bug) {
+    const { ask, right, wrong } = t.bug;
+    text(ask, "bug.ask");
+    text(right, "bug.right");
+    text(wrong, "bug.wrong");
+    if (!t.pitfalls.some((p) => struckSpans(p).includes(wrong))) e.push(`${where}.bug: wrong form not struck in any pitfall`);
+    if (right === wrong) e.push(`${where}.bug: right equals wrong`);
+    if (right.length > OPTION_MAX || wrong.length > OPTION_MAX) e.push(`${where}.bug: option over 60 characters`);
+  }
   return e;
 }

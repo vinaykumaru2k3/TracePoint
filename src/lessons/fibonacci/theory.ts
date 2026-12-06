@@ -37,7 +37,8 @@ const theory: LessonTheory = {
     "Skipping the memo. Plain recursion makes about 1.6 times more calls for each step up in n, which is far too slow by n = 40.",
     "Counting a base case as a memo hit. The base cases return before the memo is read.",
     "Storing the answer ~~after returning~~. The store has to happen before the return, or it never runs."
-  ]
+  ],
+  bug: { ask: "A memoised `fib` stores its answer in `memo`. When must that store run?", right: "before returning", wrong: "after returning" }
 };
 
 export default theory;

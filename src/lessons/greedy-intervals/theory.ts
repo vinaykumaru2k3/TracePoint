@@ -41,7 +41,8 @@ const theory: LessonTheory = {
     "Using `start > last end`. That rejects touching intervals such as `1-3` and `3-5`, which share no time and both fit.",
     "Thinking the answer lists every best set. Several sets of the same size can exist, and this method finds one of them.",
     "Forgetting the tie rule. When two intervals end at the same time, either order gives the same count, but a stable sort keeps the run repeatable."
-  ]
+  ],
+  bug: { ask: "This lesson's greedy keeps each interval that starts at or after the last kept end. What must it sort the intervals by?", right: "end", wrong: "start" }
 };
 
 export default theory;

@@ -31,7 +31,8 @@ const theory: LessonTheory = {
     "Re-adding all `k` items at every step. That costs O(n × k) and throws away the point of the window.",
     "Dropping the wrong item. The one that leaves is `a[i - k]`, not ~~`a[i - k + 1]`~~.",
     "Starting the best at 0. If every number is negative, the answer is below 0, so start from the first window's sum."
-  ]
+  ],
+  bug: { ask: "A window of size `k` slides right by one. When `a[i]` enters the window, which item leaves?", right: "`a[i - k]`", wrong: "`a[i - k + 1]`" }
 };
 
 export default theory;

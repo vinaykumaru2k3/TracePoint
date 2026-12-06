@@ -54,7 +54,7 @@ export default defineLesson<number, StairsState>({
   costs: [["time", "O(n)"], ["table", "O(n)"], ["recursion", "none"]],
   learn: [
     ["the two base cells are set by hand", (s) => s.anchors.includes("stairs.base")],
-    ["each i reads the two cells just below it", (s) => s.anchors.includes("stairs.loop")],
+    ["each i reads the two cells right below it", (s) => s.anchors.includes("stairs.loop")],
     ["each i writes one sum into the table", (s) => s.anchors.includes("stairs.fill")]
   ],
 

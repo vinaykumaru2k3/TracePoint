@@ -5,6 +5,9 @@ import { readFileSync } from "node:fs";
 import { MemoryRouter } from "react-router-dom";
 import { CURRICULUM } from "../curriculum";
 import CourseSidebar from "./CourseSidebar";
+import { AppRoutes } from "./App";
+import { LESSONS } from "../lessons";
+import { clearLessons, primeLessons } from "../lessons/load";
 
 describe("folder colours", () => {
   it("gives every section its own --sec-NN token", () => {
@@ -40,5 +43,38 @@ describe("folder colours", () => {
     expect(html).toContain("--sec:var(--sec-10)");
     const css: string = readFileSync("src/app.css", "utf8");
     expect(css).toMatch(/\.sec\[open\] > ul\s*\{[^}]*border-left:\s*1px solid var\(--sec\)/);
+  });
+});
+
+describe("explorer check mark", () => {
+  const render = (checks?: Record<string, { right: number; total: number }>) =>
+    renderToStaticMarkup(<MemoryRouter><CourseSidebar currentId="arrays" currentIdx={1} progress={{}} checks={checks} /></MemoryRouter>);
+  it("shows a muted score and screen-reader words for a scored lesson", () => {
+    const html = render({ arrays: { right: 3, total: 5 } });
+    expect(html).toContain('<small class="check-tag" aria-hidden="true">3/5</small>');
+    expect(html).toContain(", check 3 of 5");
+  });
+  it("shows no mark without a score and leaves the ring alone", () => {
+    const html = render();
+    expect(html).not.toContain("check-tag");
+    expect(html).not.toContain("check 3 of 5");
+    expect(html).toContain('class="ring');
+  });
+});
+
+describe("explorer check mark on other pages", () => {
+  const checks = { arrays: { right: 3, total: 5 } };
+  const at = (path: string) => renderToStaticMarkup(
+    <MemoryRouter initialEntries={[path]}><AppRoutes progress={{}} onVisit={() => {}} courseOpen={false} onCloseCourse={() => {}} checks={checks} /></MemoryRouter>);
+  it("keeps the mark while a lesson chunk loads", () => {
+    clearLessons();
+    try {
+      const html = at("/arrays/learn");
+      expect(html).toContain('aria-busy="true"');
+      expect(html).toContain('<small class="check-tag" aria-hidden="true">3/5</small>');
+    } finally { primeLessons(LESSONS); }
+  });
+  it("keeps the mark on a folder guide", () => {
+    expect(at("/guide/foundations")).toContain('<small class="check-tag" aria-hidden="true">3/5</small>');
   });
 });

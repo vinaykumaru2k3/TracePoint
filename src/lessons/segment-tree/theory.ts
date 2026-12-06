@@ -41,7 +41,8 @@ const theory: LessonTheory = {
     "Reading `l..r` as ~~leaving out r~~. Both ends are included, so `query 1 3` adds three values.",
     "Forgetting to fix the sums above a changed leaf. Without that walk back up, later queries read old sums.",
     "Splitting at a different point in the build, the query and the update. Use mid = (l + r) / 2 rounded down everywhere. The left half is `l..mid` and the right half is `mid+1..r`."
-  ]
+  ],
+  bug: { ask: "This lesson's `query l r` sums the values from index l to index r. How does it treat index r?", right: "including r", wrong: "leaving out r" }
 };
 
 export default theory;

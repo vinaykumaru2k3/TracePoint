@@ -70,7 +70,7 @@ export default defineLesson<Op[], SllState>({
     ["addLast is O(1) thanks to the tail pointer", (s) => s.anchors.includes("addLast.tail")],
     ["contains walks one node per step", (s) => s.anchors.includes("contains.walk") && s.kind === "check"],
     ["delete rewires prev.next around the node", (s) => s.anchors.includes("delete.unlink")],
-    ["deleting the head just moves head", (s) => s.anchors.includes("delete.head")]
+    ["deleting the head only moves head", (s) => s.anchors.includes("delete.head")]
   ],
 
   theory,

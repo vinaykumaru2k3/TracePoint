@@ -40,7 +40,8 @@ const theory: LessonTheory = {
     "Writing ~~`lo = mid`~~ or ~~`hi = mid`~~ instead of `mid + 1` and `mid - 1`. The range can stop shrinking, and the loop never ends.",
     "Using ~~`lo < hi`~~ as the loop test. A range of one cell is then never checked.",
     "Computing ~~`(lo + hi) / 2`~~ with fixed-size integers. On huge arrays the sum can overflow, going past the largest value the type holds. `lo + (hi - lo) / 2` avoids that."
-  ]
+  ],
+  bug: { ask: "Binary search keeps `lo` and `hi` as inclusive ends. Which loop test still checks a range of one cell?", right: "`lo <= hi`", wrong: "`lo < hi`" }
 };
 
 export default theory;

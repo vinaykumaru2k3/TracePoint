@@ -19,13 +19,14 @@ import { Analogy, MarkList } from "./TheoryView";
 import { defaultRun } from "./Walkthrough";
 import CourseDrawer, { NARROW } from "./CourseDrawer";
 import CourseSidebar from "./CourseSidebar";
+import type { Checks } from "../hooks/useChecks";
 import ErrorBoundary from "./ErrorBoundary";
 import Intro, { INTRO_KEY } from "./Intro";
 import { useStoredFlag } from "../hooks/useStoredFlag";
 import SideCol from "./SideCol";
 import type { ExplorerKind, ExplorerPrefs } from "../hooks/useExplorer";
 
-interface Props { progress: Progress; courseOpen: boolean; onCloseCourse(): void; sectionId?: string; explorer: ExplorerPrefs; onExplorer(kind: ExplorerKind, open: boolean): void }
+interface Props { progress: Progress; courseOpen: boolean; onCloseCourse(): void; sectionId?: string; explorer: ExplorerPrefs; onExplorer(kind: ExplorerKind, open: boolean): void; checks?: Checks }
 
 /** The parts of a guide in reading order, with the id each one is linked by. */
 const PARTS = [
@@ -182,7 +183,7 @@ function Notice({ sectionName }: { sectionName: string }) {
 }
 
 /** Route: /guide/:sectionId. Also rendered at the root with sectionId "foundations". */
-export default function GuidePage({ progress, courseOpen, onCloseCourse, sectionId: fixed, explorer, onExplorer }: Props) {
+export default function GuidePage({ progress, courseOpen, onCloseCourse, sectionId: fixed, explorer, onExplorer, checks }: Props) {
   const params = useParams();
   const sectionId = fixed ?? params.sectionId ?? "";
   const narrow = useMedia(NARROW);
@@ -206,7 +207,7 @@ export default function GuidePage({ progress, courseOpen, onCloseCourse, section
     ? { to: `/${next.id}/learn`, label: `Start with ${next.name}` }
     : { to: `/${next.id}/1`, label: `Continue ${next.name}` });
 
-  const sidebar = <CourseSidebar currentId="" currentIdx={0} progress={progress} guideId={sectionId} />;
+  const sidebar = <CourseSidebar currentId="" currentIdx={0} progress={progress} checks={checks} guideId={sectionId} />;
   const home = fixed !== undefined;
   /* While the intro offers "Start the course", the hero button steps back so a first visitor sees one primary way in. */
   const introShown = home && !introHidden && Object.keys(progress).length === 0;

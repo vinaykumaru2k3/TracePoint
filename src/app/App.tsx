@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type MouseEvent } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { DEFAULT_EXPLORER, useExplorer, type ExplorerKind, type ExplorerPrefs } from "../hooks/useExplorer";
+import { useChecks, type Checks, type Score } from "../hooks/useChecks";
 import { useProgress, type Progress } from "../hooks/useProgress";
 import { useTheme } from "../hooks/useTheme";
 import ErrorBoundary, { PageError } from "./ErrorBoundary";
@@ -13,15 +14,18 @@ interface RoutesProps {
   progress: Progress; onVisit(id: string, idx: number): void; courseOpen: boolean; onCloseCourse(): void;
   /** Desktop explorer state per kind of page; defaults to folded on traces, open elsewhere. */
   explorer?: ExplorerPrefs; onExplorer?(kind: ExplorerKind, open: boolean): void;
+  /** Lesson-check scores; optional so a bare mount (tests) needs none. */
+  checks?: Checks; onScore?(id: string, s: Score): void;
 }
 
 const noop = () => {};
+const NO_CHECKS: Checks = {};
 
 /** Trace pages only: the step controls exist there and nowhere else. */
 export function SkipLink() {
   const { pathname } = useLocation();
   const parts = pathname.split("/").filter(Boolean);
-  if (!parts.length || parts[0] === "guide" || parts[1] === "learn") return null;
+  if (!parts.length || parts[0] === "guide" || parts[1] === "learn" || parts[1] === "check") return null;
   const go = (e: MouseEvent<HTMLAnchorElement>) => {
     e.preventDefault();
     /* The desktop Back/Next is hidden on a phone, where the step bar stands in. */
@@ -32,9 +36,9 @@ export function SkipLink() {
 }
 
 /** The page routes, split out so a test can mount them in a MemoryRouter. */
-export function AppRoutes({ progress, onVisit, courseOpen, onCloseCourse, explorer = DEFAULT_EXPLORER, onExplorer = noop }: RoutesProps) {
-  const side = { explorer, onExplorer };
-  const page = (view: "theory" | "trace") => <LessonPage view={view} progress={progress} onVisit={onVisit} courseOpen={courseOpen} onCloseCourse={onCloseCourse} {...side} />;
+export function AppRoutes({ progress, onVisit, courseOpen, onCloseCourse, explorer = DEFAULT_EXPLORER, onExplorer = noop, checks = NO_CHECKS, onScore = noop }: RoutesProps) {
+  const side = { explorer, onExplorer, checks, onScore };
+  const page = (view: "theory" | "trace" | "check") => <LessonPage view={view} progress={progress} onVisit={onVisit} courseOpen={courseOpen} onCloseCourse={onCloseCourse} {...side} />;
   const guide = (id?: string) => <GuidePage sectionId={id} progress={progress} courseOpen={courseOpen} onCloseCourse={onCloseCourse} {...side} />;
   /* A render error shows a message in place of the page; moving to another page clears it. */
   const { pathname } = useLocation();
@@ -45,6 +49,7 @@ export function AppRoutes({ progress, onVisit, courseOpen, onCloseCourse, explor
       <Route path="/guide/:sectionId" element={guide()} />
       <Route path="/:lessonId" element={page("trace")} />
       <Route path="/:lessonId/learn" element={page("theory")} />
+      <Route path="/:lessonId/check" element={page("check")} />
       <Route path="/:lessonId/:step" element={page("trace")} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
@@ -54,6 +59,7 @@ export function AppRoutes({ progress, onVisit, courseOpen, onCloseCourse, explor
 
 export default function App() {
   const [progress, visit] = useProgress();
+  const [checks, onScore] = useChecks();
   const [dark, toggleTheme] = useTheme();
   const [explorer, setExplorer] = useExplorer();
   const [searching, setSearching] = useState(false);
@@ -79,7 +85,7 @@ export default function App() {
     <div className="app">
       <SkipLink />
       <TopNav dark={dark} onTheme={toggleTheme} onSearch={() => setSearching(true)} courseOpen={courseOpen} onCourse={() => setCourseOpen(true)} />
-      <AppRoutes progress={progress} onVisit={visit} courseOpen={courseOpen} onCloseCourse={closeCourse} explorer={explorer} onExplorer={setExplorer} />
+      <AppRoutes progress={progress} onVisit={visit} courseOpen={courseOpen} onCloseCourse={closeCourse} explorer={explorer} onExplorer={setExplorer} checks={checks} onScore={onScore} />
       <SearchDialog open={searching} onClose={() => setSearching(false)} />
     </div>
   );

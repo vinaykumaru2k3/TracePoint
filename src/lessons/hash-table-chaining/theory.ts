@@ -16,10 +16,10 @@ const theory: LessonTheory = {
   ],
   shots: [1, 1, 2, 10, 6, 21, 27],
   ops: [
-    ["`add(k)`", "O(1) average, O(n) worst", "Average means typical inputs, with keys spread across buckets. The worst case is every key in one chain, so you scan them all."],
+    ["`add(k)`", "O(1) average, O(n) worst", "Average means typical inputs, with keys spread across buckets. The worst case is every key in one chain, so you scan them all.", ["O(log n) average, O(n log n) worst", "O(n²) average and worst"]],
     ["`contains(k)`", "O(1) average, O(n) worst", "A miss scans the whole chain, which stays short while keys are spread out."],
     ["`remove(k)`", "O(1) average, O(n) worst", "Find the node in its chain, then unlink it. Other buckets are untouched."],
-    ["resize", "O(n) once, O(1) amortized per add", "Real tables double the array and hash every key again. Doubling makes this rare, so averaged over many adds (amortized) it costs O(1) each."]
+    ["resize", "O(n) once, O(1) amortized per add", "Real tables double the array and hash every key again. Doubling makes this rare, so averaged over many adds (amortized) it costs O(1) each.", ["O(n²) once, O(n) amortized per add", "O(n log n) once, O(log n) amortized per add"]]
   ],
   useWhen: [
     "You need to ask \"is this key here?\" many times, and fast. A list would scan every key each time.",

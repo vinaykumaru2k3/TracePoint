@@ -38,7 +38,8 @@ const theory: LessonTheory = {
     "Shifting in the wrong order. An insert must copy from the end backwards, or it overwrites items before it moves them.",
     "Reading ~~`a[size]`~~. The last item is at `size - 1`.",
     "Forgetting capacity. This lesson's array is fixed. A dynamic array grows by copying into a bigger block, so its append is O(1) amortized, meaning O(1) on average over many appends."
-  ]
+  ],
+  bug: { ask: "An array holds `size` items. Which read gets the last one?", right: "`a[size - 1]`", wrong: "`a[size]`" }
 };
 
 export default theory;

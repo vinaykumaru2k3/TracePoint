@@ -16,9 +16,9 @@ const theory: LessonTheory = {
   ],
   shots: [2, 3, 6, 8, 9, 12, 15],
   ops: [
-    ["Kruskal", "O(e log e)", "Sorting the edges dominates. The union-find checks are nearly free."],
-    ["Prim, binary heap", "O(e log n)", "Each edge can enter the heap once."],
-    ["the tree", "O(n)", "A spanning tree on n nodes has n - 1 edges."]
+    ["Kruskal", "O(e log e)", "Sorting the edges dominates. The union-find checks are nearly free.", ["O(e)", "O(n + e)", "O(n)"]],
+    ["Prim, binary heap", "O(e log n)", "Each edge can enter the heap once.", ["O(e)", "O(n + e)", "O(n)"]],
+    ["edges in the tree", "O(n)", "A spanning tree on n nodes has n - 1 edges."]
   ],
   useWhen: [
     "You must connect everything at the lowest total cost: cables, pipes, roads, or links between clusters of data.",
@@ -38,7 +38,8 @@ const theory: LessonTheory = {
     "Checking for a loop by ~~asking whether both ends were seen~~. Two seen nodes can be in separate pieces. Compare their union-find roots.",
     "Expecting one tree from a graph in pieces. Kruskal returns a forest, one tree per piece, and Prim spans only its start's piece.",
     "Confusing it with shortest paths. The tree minimises the total, not the distance from any one node."
-  ]
+  ],
+  bug: { ask: "Kruskal's algorithm skips an edge that would close a loop. How should it test the edge's two ends?", right: "comparing their union-find roots", wrong: "asking whether both ends were seen" }
 };
 
 export default theory;

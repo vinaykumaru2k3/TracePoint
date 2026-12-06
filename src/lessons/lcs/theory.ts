@@ -16,8 +16,9 @@ const theory: LessonTheory = {
   ],
   shots: [1, 2, 3, 4, 5, 18, 23],
   ops: [
-    ["time", "O(n × m)", "One step per cell. Here n and m are the lengths of the two words."],
+    ["time", "O(n × m)", "One step per cell. Here n and m are the lengths of the two words.", ["O(n + m)", "O(n log m)"]],
     ["table", "O(n × m)", "One cell for each pair of prefixes, from the empty prefix up to the whole word."],
+    ["traceback", "O(n + m)", "Each step back moves up, left or diagonally, so the walk from the corner takes at most n + m steps."],
     ["recursion", "none", "Two plain loops fill the table, so no call stack grows."]
   ],
   useWhen: [
@@ -40,7 +41,8 @@ const theory: LessonTheory = {
     "Reading ~~a[i]~~ for the letter of row i. Row i is the first i letters, so its last letter is a[i-1].",
     "Taking the max when the letters match. A match always uses the diagonal plus 1, and that is never smaller than the neighbours.",
     "Printing the letters in the order found. The traceback goes from the end, so the letters come out reversed."
-  ]
+  ],
+  bug: { ask: "Strings are indexed from 0. Row i of the LCS table stands for the first i letters of a. Which is the last of them?", right: "a[i-1]", wrong: "a[i]" }
 };
 
 export default theory;

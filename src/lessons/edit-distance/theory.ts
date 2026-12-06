@@ -16,8 +16,9 @@ const theory: LessonTheory = {
   ],
   shots: [1, 2, 3, 7, 18, 22, 23],
   ops: [
-    ["time", "O(n × m)", "One step per cell. Here n and m are the lengths of the two words."],
+    ["time", "O(n × m)", "One step per cell. Here n and m are the lengths of the two words.", ["O(n + m)", "O(n log m)"]],
     ["table", "O(n × m)", "One cell for each pair of prefixes, from the empty prefix up to the whole word."],
+    ["traceback", "O(n + m)", "Each step back moves up, left or diagonally, so the walk from the corner takes at most n + m steps."],
     ["recursion", "none", "Two plain loops fill the table, so no call stack grows."]
   ],
   useWhen: [
@@ -40,7 +41,8 @@ const theory: LessonTheory = {
     "Reading ~~a[i]~~ for the letter of row i. Row i is the first i letters, so its last letter is a[i-1].",
     "Forgetting the 1 when the letters differ. Replace, delete and insert each cost one edit, so the cell is 1 plus the smallest neighbour.",
     "Counting a kept letter as an edit. When the letters match, the cell copies the diagonal and adds nothing."
-  ]
+  ],
+  bug: { ask: "Letters of `a` are indexed from 0. Row i covers the first i letters of `a`. Which is the last of them?", right: "a[i-1]", wrong: "a[i]" }
 };
 
 export default theory;

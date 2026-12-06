@@ -39,7 +39,8 @@ const theory: LessonTheory = {
     "Setting the end flag only on new nodes. Inserting car after cart adds no node, but the flag on r must still be set.",
     "Giving every node a full array of 26 slots when keys use few letters. A map from letter to child saves memory.",
     "Forgetting to lowercase input. C and c would get different children, and searches would miss."
-  ]
+  ],
+  bug: { ask: "Which trie node stands for a stored word?", right: "a node with the end flag", wrong: "any reachable node" }
 };
 
 export default theory;

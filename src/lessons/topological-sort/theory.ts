@@ -36,7 +36,8 @@ const theory: LessonTheory = {
     "Running it on a graph with a cycle and ~~trusting a partial order~~. Always check that the output has all n nodes.",
     "Reversing the arrows by mistake. Decide once whether `u → v` means u comes first, and store edges that way.",
     "Assuming the order is unique. Many graphs have several valid orders, so tests must not expect one fixed list."
-  ]
+  ],
+  bug: { ask: "Topological sort may run on a graph with a cycle. What should the code do with the order it outputs?", right: "checking it holds all n nodes", wrong: "trusting a partial order" }
 };
 
 export default theory;

@@ -35,7 +35,8 @@ const theory: LessonTheory = {
     "Quoting O(n) when you had to sort first. The sort costs O(n log n), so the whole job is O(n log n).",
     "Looping while ~~`lo <= hi`~~. Then both pointers can land on one item and count it twice.",
     "Moving both pointers at once. Move only the one the comparison rules out."
-  ]
+  ],
+  bug: { ask: "Two pointers look for two different items in a sorted array that add up to a target. Which loop test is right?", right: "`lo < hi`", wrong: "`lo <= hi`" }
 };
 
 export default theory;

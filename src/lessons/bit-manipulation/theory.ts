@@ -42,7 +42,8 @@ const theory: LessonTheory = {
     "Forgetting to mask after a left shift. Java, Python and C++ all hold more than 8 bits in an int, so `200 << 1` gives 400 until you apply `& 0xFF`.",
     "Skipping the `n > 0` check in the power-of-two test. For 0, `n & (n - 1)` is 0 too, but 0 has no set bit and is not a power of two.",
     "Counting a bit position as a value. A set bit 3 adds 8 to the number, not 3, because each position is worth a power of two."
-  ]
+  ],
+  bug: { ask: "Bits are numbered from 0. Which reading of a binary number is correct?", right: "bit 0 as the rightmost bit", wrong: "bit 0 as the leftmost bit" }
 };
 
 export default theory;

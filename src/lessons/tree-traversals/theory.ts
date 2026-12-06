@@ -33,11 +33,12 @@ const theory: LessonTheory = {
     "Post-order writes 1, 3, 2, 5, 7, 6, 4. Level order writes 4, 2, 6, 1, 3, 5, 7."
   ],
   pitfalls: [
-    "Forgetting the empty-tree check. A call on ~~a missing child~~ with no `if (n == null) return` crashes on the first leaf.",
+    "Forgetting the empty-tree check. A call on a missing child with no `if (n == null) return` crashes on the first leaf.",
     "Expecting in-order to sort any binary tree. It gives sorted output only when the tree follows the search-tree rule.",
-    "Using a stack for level order. A stack takes the newest node first, which gives a depth-first order. Level order needs a queue.",
+    "Using a ~~stack~~ for level order. A stack takes the newest node first, which gives a depth-first order. Level order needs a queue.",
     "Freeing nodes in pre-order. A parent freed first loses the links to its children. Free in post-order, children before parent."
-  ]
+  ],
+  bug: { ask: "Level order visits a tree one level at a time. Which structure holds the nodes waiting to be visited?", right: "queue", wrong: "stack" }
 };
 
 export default theory;

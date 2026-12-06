@@ -15,9 +15,9 @@ const theory: LessonTheory = {
   ],
   shots: [2, 3, 5, 8, 15, 24],
   ops: [
-    ["time, binary heap", "O(e log n)", "Each edge can push one entry, and each push or pop costs about log n."],
+    ["time, binary heap", "O(e log n)", "Each edge can push one entry, and each push or pop costs about log n.", ["O(e)", "O(n + e)", "O(n)"]],
     ["heap entries, lazy", "O(e)", "Out-of-date entries stay until popped, so the heap can hold one per edge."],
-    ["distances", "O(n)", "One distance per node."]
+    ["space for distances", "O(n)", "One distance per node."]
   ],
   useWhen: [
     "Edges have weights such as distance, time or price, and none of them is negative.",
@@ -37,7 +37,8 @@ const theory: LessonTheory = {
     "Settling a node ~~when it is first pushed~~. A cheaper route may still arrive. A node is final only when it is popped.",
     "Forgetting to skip out-of-date entries. The algorithm then relaxes from a wrong distance and wastes work.",
     "Using it with negative weights. It does not fail loudly, it returns wrong distances."
-  ]
+  ],
+  bug: { ask: "In Dijkstra's algorithm with a min-heap, when is a node's distance final?", right: "when it is popped", wrong: "when it is first pushed" }
 };
 
 export default theory;

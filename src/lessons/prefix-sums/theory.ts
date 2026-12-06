@@ -34,7 +34,8 @@ const theory: LessonTheory = {
     "Getting the ends wrong. The formula is `p[r + 1] - p[l]`, not ~~`p[r] - p[l]`~~.",
     "Skipping `p[0] = 0`. Without it, a range that starts at index 0 needs a special case.",
     "Overflow on big totals. Running totals of large numbers can pass the limit of a 32-bit `int`, so use a wider type when needed."
-  ]
+  ],
+  bug: { ask: "With `p[0] = 0` and `p[i + 1] = p[i] + a[i]`, which gives the sum of `a[l]` through `a[r]`, both included?", right: "`p[r + 1] - p[l]`", wrong: "`p[r] - p[l]`" }
 };
 
 export default theory;

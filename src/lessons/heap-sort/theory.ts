@@ -39,7 +39,8 @@ const theory: LessonTheory = {
     "Sifting down past the end of the heap. Children at index `end` and beyond belong to the sorted tail. Pass the heap size to sift-down.",
     "Building the heap by pushing items one by one. It works, but costs O(n log n). Sifting down from the last parent costs O(n).",
     "Starting the build at index 0. A parent can be sifted down only when its subtrees are heaps already, so go from the last parent backwards."
-  ]
+  ],
+  bug: { ask: "Heap sort swaps the root to the end of the heap each round. Which heap sorts the array smallest first?", right: "max-heap", wrong: "min-heap" }
 };
 
 export default theory;

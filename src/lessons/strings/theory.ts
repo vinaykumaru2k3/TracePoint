@@ -38,7 +38,8 @@ const theory: LessonTheory = {
     "Building with `+` in a loop. Use a builder or a list and join once.",
     "Getting the reverse loop bounds wrong. Start at `n - 1`, not ~~`n`~~, and include index 0.",
     "Comparing strings with ~~`==`~~ in Java. It checks whether they are the same object, not the same letters, so use `equals`."
-  ]
+  ],
+  bug: { ask: "In Java, which test always tells whether two strings hold the same letters?", right: "`equals`", wrong: "`==`" }
 };
 
 export default theory;

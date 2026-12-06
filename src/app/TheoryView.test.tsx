@@ -63,6 +63,17 @@ describe("LessonTabs", () => {
   });
 });
 
+describe("LessonTabs check tab", () => {
+  it("renders three links, the last to check and current", () => {
+    const h = renderToStaticMarkup(<MemoryRouter><LessonTabs id="arrays" view="check" search="" /></MemoryRouter>);
+    const links = [...h.matchAll(/<a [^>]*>/g)].map((m) => m[0]);
+    expect(links).toHaveLength(3);
+    expect(links[2]).toContain('href="/arrays/check"');
+    expect(links[2]).toContain('aria-current="page"');
+    expect(h.match(/aria-current="page"/g)?.length).toBe(1);
+  });
+});
+
 describe("theory route", () => {
   const html = at("/stack/learn");
   it("shows Watch it run and no timeline", () => {
@@ -116,5 +127,16 @@ describe("makeKeyHandler", () => {
     const h = handlers();
     makeKeyHandler(h, true)(key("ArrowRight"));
     expect(h.next).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("check route", () => {
+  const html = at("/arrays/check");
+  it("renders the check page with no timeline and the check tab current", () => {
+    expect(html).toContain('aria-label="Lesson check"');
+    expect(html).not.toContain("timeline");
+    expect(html).not.toContain('class="rail');
+    expect(html).not.toContain('role="slider"');
+    expect(html).toMatch(/<a [^>]*aria-current="page"[^>]*href="\/arrays\/check"/);
   });
 });

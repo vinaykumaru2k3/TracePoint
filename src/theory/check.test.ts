@@ -59,6 +59,10 @@ describe("checkText", () => {
     expect(r).toHaveLength(1);
     expect(r[0]).toMatch(/exclamation mark/);
   });
+  it("reads the factorial in a cost as notation, not an exclamation mark", () => {
+    expect(checkText("O(n!) worst case", "w", links)).toEqual([]);
+    expect(checkText("O(n!) worst case!", "w", links)).toHaveLength(1);
+  });
   it("flags unknown links, including soon lessons", () => {
     for (const t of ["[[binary-serach]]", "[[trees]]"]) {
       const r = checkText(t, "w", links);
@@ -123,5 +127,39 @@ describe("checkTheory", () => {
     const r = checkTheory(t, "stack", links);
     expect(r).toHaveLength(1);
     expect(r[0]).toMatch(/definition: over 2 sentences/);
+  });
+  const withBug = (right: string, wrong: string, ask = "Which line is right?"): LessonTheory => {
+    const t = theory();
+    t.pitfalls = ["Write `top - 1`, not ~~`top`~~.", "b"];
+    t.bug = { ask, right, wrong };
+    return t;
+  };
+  it("accepts a bug whose wrong form is struck in a pitfall", () => {
+    expect(checkTheory(withBug("`top - 1`", "`top`"), "stack", links)).toEqual([]);
+  });
+  it("flags a bug whose wrong form is not struck in any pitfall", () => {
+    const r = checkTheory(withBug("`top - 1`", "`top + 1`"), "stack", links);
+    expect(r).toEqual(["stack.bug: wrong form not struck in any pitfall"]);
+  });
+  it("flags a bug whose right form equals its wrong form", () => {
+    const r = checkTheory(withBug("`top`", "`top`"), "stack", links);
+    expect(r).toEqual(["stack.bug: right equals wrong"]);
+  });
+  it("flags a bug option over 60 characters", () => {
+    const long = "`" + "x".repeat(59) + "`";
+    const t = withBug(long, "`top`");
+    expect(checkTheory(t, "stack", links)).toEqual(["stack.bug: option over 60 characters"]);
+    expect(checkTheory(withBug("`" + "x".repeat(58) + "`", "`top`"), "stack", links)).toEqual([]);
+  });
+  it("accepts an ops row with authored wrong costs and checks their text", () => {
+    const t = theory(); t.ops = [["push", "O(1)", "adds", ["O(n)"]]];
+    expect(checkTheory(t, "stack", links)).toEqual([]);
+    t.ops = [["push", "O(1)", "adds", ["O(n) just"]]];
+    expect(checkTheory(t, "stack", links)[0]).toMatch(/^stack ops\[0\]\[3\]\[0\]: banned word "just"/);
+  });
+  it("checks the text of a bug", () => {
+    const r = checkTheory(withBug("`top - 1`", "`top`", "Which is just right?"), "stack", links);
+    expect(r).toHaveLength(1);
+    expect(r[0]).toMatch(/^stack bug.ask: banned word "just"/);
   });
 });

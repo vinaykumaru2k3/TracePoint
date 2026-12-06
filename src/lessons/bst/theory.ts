@@ -16,8 +16,8 @@ const theory: LessonTheory = {
   shots: [2, 8, 9, 21, 27, 30],
   ops: [
     ["search, insert, delete", "O(h)", "Each one follows a single path from the root. h is the height of the tree."],
-    ["balanced tree", "O(log n)", "When the levels stay full, h is about log₂ n, so a million keys need about 20 steps."],
-    ["worst case", "O(n)", "Keys inserted in sorted order make a chain, and h grows to n."],
+    ["search, insert, delete when balanced", "O(log n)", "When the levels stay full, h is about log₂ n, so a million keys need about 20 steps."],
+    ["search, insert, delete at worst", "O(n)", "Keys inserted in sorted order make a chain, and h grows to n."],
     ["in-order traversal", "O(n)", "Visits every key once and gives them in sorted order."]
   ],
   useWhen: [
@@ -39,7 +39,8 @@ const theory: LessonTheory = {
     "Deleting a two-child node by ~~moving one of its subtrees up~~. The other subtree has nowhere to go. Copy the successor in instead.",
     "Inserting sorted keys into a plain BST. Every key goes right, the tree becomes a list, and each operation costs O(n).",
     "Forgetting to decide on duplicates. Pick one rule, such as ignoring them or always sending them right, and use it everywhere."
-  ]
+  ],
+  bug: { ask: "How does this lesson's BST delete a node that has two children?", right: "copying the successor in", wrong: "moving one of its subtrees up" }
 };
 
 export default theory;

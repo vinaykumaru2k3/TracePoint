@@ -26,6 +26,7 @@ const theory: LessonTheory = {
     "Use a list for most graphs. Real graphs are sparse: each node touches a few others, so lists stay small and walks stay short.",
     "Use a matrix when the graph is small or dense, and the main question is whether two given nodes are joined."
   ],
+  fit: false,
   avoidWhen: [
     "Avoid a matrix for a large sparse graph. A million nodes means a trillion cells, nearly all of them zero.",
     "Avoid a list when the algorithm keeps asking about one pair at a time, such as checking many candidate edges."
@@ -40,7 +41,8 @@ const theory: LessonTheory = {
     "Adding an undirected edge to ~~one list only~~. Walks then work in one direction and fail in the other. Write both ends.",
     "Counting a matrix as cheap because each lookup is O(1). Building it already costs O(n²) time and memory.",
     "Mixing node names and indexes. Map each name to one index once, and use that index everywhere."
-  ]
+  ],
+  bug: { ask: "An adjacency list stores an undirected edge between u and v. Where must the edge be written?", right: "both nodes' lists", wrong: "one list only" }
 };
 
 export default theory;
