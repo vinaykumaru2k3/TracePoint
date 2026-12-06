@@ -207,6 +207,8 @@ a { color: inherit; text-decoration: none; }
 .scrub-ticks li::before { content: ""; box-sizing: border-box; width: min(5px, 60%); min-width: 1px; height: 6px; border-radius: 2px; border: 1px solid color-mix(in oklab, var(--muted) 55%, var(--line-strong)); background: var(--surface); transition: height 0.2s var(--ease), background-color 0.2s, border-color 0.2s; }
 .scrub-ticks li.past::before { height: 14px; background: var(--k); border-color: color-mix(in oklab, var(--k) 45%, var(--ink)); }
 .scrub-ticks li.seen::before { height: 10px; background: color-mix(in oklab, var(--k) 45%, var(--surface)); border-color: color-mix(in oklab, var(--k) 40%, var(--line-strong)); }
+/* A step kept back by an open question keeps the plain future look whether seen or not: only its height differs. */
+.scrub-ticks li.hid::before { background: var(--surface); border-color: color-mix(in oklab, var(--muted) 55%, var(--line-strong)); }
 .scrub-ticks li.cur::before { visibility: hidden; }
 .scrub-ticks li.pk::before { height: 18px; border-color: var(--ink); }
 .scrub-base { position: absolute; left: 0; right: 0; top: 38px; height: 2px; border-radius: 1px; background: var(--line); transition: background-color 0.2s; }
@@ -320,7 +322,8 @@ button.opt:hover { background: var(--surface-2); }
 .why { color: var(--muted); }
 /* an answer's result: an icon and the words, never colour alone */
 .verdict { display: flex; align-items: baseline; gap: 8px; font-size: var(--fs-content); line-height: var(--lh-content); color: var(--ink); }
-.verdict .icon { flex: none; align-self: center; color: var(--done); }
+/* the icon sits beside the first line, also when the verdict wraps */
+.verdict .icon { flex: none; align-self: flex-start; margin-top: 0.35em; color: var(--done); }
 .verdict.miss .icon { color: var(--muted); }
 .offer { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; font-size: var(--fs-chrome); color: var(--muted); }
 .offer p { flex: 1 1 auto; }
@@ -545,8 +548,10 @@ button.opt:hover { background: var(--surface-2); }
   .stage-ctl .reset .icon { display: inline-block; }
   .stage-ctl .predict-tgl, .stage-ctl .reset { padding-inline: 8px; }
   .stage-ctl .predict-tgl .lbl, .stage-ctl .reset .lbl, .stage-ctl .play .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  /* the question sits last in the explanation, directly above the step bar */
-  .flow-main .explain .ask { order: 1; }
+  /* While a question is open it follows the step's sentence and the watch note steps aside, so the question is on the first screen. */
+  .flow-main .explain.asking .idea { display: none; }
+  /* the step bar already marks the step with ?, so the Predict label is kept for screen readers only */
+  .flow-main .explain .ask:not(.done) > small { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .flow-main .explain .pane-title, .flow-main .explain .nav, .flow-main .explain .keys, .flow-main .explain .keys-hint, .flow-main .explain > .head { display: none; }
   /* The step bar already reads "Step N/M · op" and the timeline counts the steps, so the head drops its meta line. */
   .lesson-head.trace-head .meta { display: none; }

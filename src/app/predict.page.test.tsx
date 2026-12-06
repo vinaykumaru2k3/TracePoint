@@ -101,8 +101,14 @@ describe("predict on the lesson page", () => {
       if (kindColor(steps[i].kind) !== kindColor("")) expect(open[i]).not.toBe(kindColor(steps[i].kind));
     }
     expect(open[1]).toBe(kindColor(steps[1].kind));
+    const classes = (html: string) => [...html.match(/<ol class="scrub-ticks".*?<\/ol>/)![0].matchAll(/<li class="([^"]*)"/g)].map((m) => m[1].split(" "));
+    const cls = classes(at("/binary-search/2"));
+    for (let i = 2; i < steps.length; i++) expect(cls[i], `tick ${i + 1}`).toContain("hid");
+    expect(cls[0]).not.toContain("hid");
+    expect(cls[1]).not.toContain("hid");
     data["tracepoint-predict"] = "0";
     expect(ticks(at("/binary-search/2"))[2]).toBe(kindColor(steps[2].kind));
+    expect(classes(at("/binary-search/2")).flat()).not.toContain("hid");
   });
 
   it("a right answer lands on step 3 saying Right, also in the live region", () => {

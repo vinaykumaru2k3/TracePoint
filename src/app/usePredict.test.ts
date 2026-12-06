@@ -106,4 +106,24 @@ describe("usePredict", () => {
     expect(data["tracepoint-predict-offered"]).toBe("0");
     expect(data["tracepoint-predict"]).toBe("1");
   });
+
+  it("an offer once shown counts as made: it stays this visit and is gone on the next, unanswered", () => {
+    const h = setup();
+    expect(h.out().offered).toBe(false);
+    h.out().offerShown();
+    expect(data["tracepoint-predict-offered"]).toBe("1");
+    expect(h.out().offered).toBe(false);
+    h.out().offerShown();
+    expect(h.out().offered).toBe(false);
+    // A new visit (a fresh mount) reads the flag: no offer.
+    expect(setup().out().offered).toBe(true);
+  });
+
+  it("answering a shown offer closes it in the same visit", () => {
+    const h = setup();
+    h.out().offerShown();
+    h.out().markOffered();
+    expect(h.out().offered).toBe(true);
+    expect(data["tracepoint-predict-offered"]).toBe("1");
+  });
 });

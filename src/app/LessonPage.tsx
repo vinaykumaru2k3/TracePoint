@@ -159,6 +159,9 @@ function LessonView({ lesson, stepParam, view, progress, onVisit, courseOpen, on
     enter: ask ? acts.skip : undefined,
   }, view === "trace");
   const offer = !theory && !!lesson.predict && !predict.on && !predict.offered && idx >= 3;
+  /* Shown once is offered: it stays for this visit and does not come back on the next. */
+  const { offerShown } = predict;
+  useEffect(() => { if (offer) offerShown(); }, [offer, offerShown]);
   /* The offer leaves once answered; unless a question opens in its place, focus goes to the step's Next button. */
   const offerDone = useRef(false);
   const afterOffer = (act: () => void) => () => { offerDone.current = true; act(); };
@@ -169,14 +172,26 @@ function LessonView({ lesson, stepParam, view, progress, onVisit, courseOpen, on
     document.querySelector<HTMLElement>(phone ? "[data-step-controls] .btn.primary" : "#step-controls .btn.primary")?.focus();
   }, [offer, phone]);
   const h2Ref = useRef<HTMLHeadingElement>(null);
-  const settled = useRef(false);
   const asking = ask !== null;
+  /* Focus moves only when the step or the open question changes, never on the first render (StrictMode's second effect run included). */
+  const focusedFor = useRef({ idx, asking });
   useEffect(() => {
-    if (!settled.current) { settled.current = true; return; }
+    const was = focusedFor.current;
+    if (was.idx === idx && was.asking === asking) return;
+    focusedFor.current = { idx, asking };
     if (revealed.current) { revealed.current = false; h2Ref.current?.focus(); return; }
     /* Scrubbing by keyboard keeps focus on the slider. */
     if (asking && document.activeElement?.getAttribute("role") !== "slider") document.getElementById("ask-q")?.focus();
   }, [idx, asking]);
+  /* On a phone an open question must sit above the fixed step bar. The watch note steps aside (CSS); when the step's
+     sentence is long that is not enough, so the page scrolls just far enough to clear the bar, the drawing kept in view. */
+  useEffect(() => {
+    if (!phone || !asking) return;
+    const q = document.getElementById("ask-q"), bar = document.querySelector(".stepbar");
+    if (!q || !bar) return;
+    const over = q.getBoundingClientRect().bottom + 8 - bar.getBoundingClientRect().top;
+    if (over > 0) window.scrollBy({ top: over });
+  }, [phone, asking, idx]);
   const hiddenStep = predict.hidden;
   const scrubName = useCallback((i: number) => (hiddenStep(i, idx) ? "?" : stepName(steps, i, runOp)), [hiddenStep, idx, steps, runOp]);
   const scrubHidden = useCallback((i: number) => hiddenStep(i, idx), [hiddenStep, idx]);
@@ -309,7 +324,7 @@ function LessonView({ lesson, stepParam, view, progress, onVisit, courseOpen, on
   const memory = <MemoryStrip key="mem" lesson={lesson} step={step} />;
 
   const explain = (
-    <section className="card explain" aria-label="Explanation" key="explain">
+    <section className={`card explain${ask ? " asking" : ""}`} aria-label="Explanation" key="explain">
       <div className="pane-title" aria-hidden="true">TRACE</div>
       {prevAsk && prevPick !== null && <PredictResult ask={prevAsk} pick={prevPick} line />}
       <div className="head"><span className="stephead"><b>#{nn(idx)}</b>{" "}{railName(idx)}</span><KindChip kind={step.kind} /></div>

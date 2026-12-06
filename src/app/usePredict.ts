@@ -8,7 +8,12 @@ export type PredictPick = { pick: number | null };
 
 export interface PredictApi {
   on: boolean; setOn(v: boolean): void; toggle(): void;
-  offered: boolean; markOffered(): void;
+  /** True once the offer is settled: answered, or shown on an earlier visit. */
+  offered: boolean;
+  /** The offer was answered: it leaves now. */
+  markOffered(): void;
+  /** The offer is on screen: it counts as made, so it stays for this visit and is not shown on the next one. */
+  offerShown(): void;
   /** The question for the move i → i+1; null when predict is off or there is none. */
   askAt(i: number): Ask | null;
   /** askAt(i) while it is still unanswered. */
@@ -24,7 +29,10 @@ type Answers = { key: string; map: Map<number, PredictPick> };
 
 export function usePredict<S>(lesson: Pick<Lesson<unknown, S>, "predict">, steps: Step<S>[], runKey: string): PredictApi {
   const [on, setOn] = useStoredFlag(PREDICT_KEY, false);
-  const [offered, setOffered] = useStoredFlag(PREDICT_OFFERED_KEY, false);
+  const [offeredFlag, setOffered] = useStoredFlag(PREDICT_OFFERED_KEY, false);
+  // Held while the offer is on screen in this visit (this hook's mount), so writing the flag does not pull it away.
+  const [held, setHeld] = useState(false);
+  const offered = offeredFlag && !held;
   // Answers belong to one run: they carry the run key and read as empty once it changes.
   const [stored, setStored] = useState<Answers>(() => ({ key: runKey, map: new Map() }));
   const answers = stored.key === runKey ? stored.map : EMPTY;
@@ -52,11 +60,12 @@ export function usePredict<S>(lesson: Pick<Lesson<unknown, S>, "predict">, steps
   const onRef = useRef(on);
   onRef.current = on;
   const toggle = useCallback(() => setOn(!onRef.current), [setOn]);
-  const markOffered = useCallback(() => setOffered(true), [setOffered]);
+  const markOffered = useCallback(() => { setHeld(false); setOffered(true); }, [setOffered]);
+  const offerShown = useCallback(() => { if (!held) { setHeld(true); setOffered(true); } }, [held, setOffered]);
 
   return {
     on, setOn, toggle,
-    offered, markOffered,
+    offered, markOffered, offerShown,
     askAt, open, picked, answer, hidden,
   };
 }
