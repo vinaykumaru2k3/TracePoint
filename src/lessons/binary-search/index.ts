@@ -2,6 +2,7 @@ import { defineLesson, type MemoryView } from "../../engine/types";
 import { parseNums, type NumsInput } from "../parseOps";
 import Scene from "./Scene";
 import { generateBinary, type BinaryState } from "./generate";
+import { predictBinary } from "./predict";
 import java from "./code/Main.java?raw";
 import python from "./code/main.py?raw";
 import cpp from "./code/main.cpp?raw";
@@ -24,6 +25,7 @@ export default defineLesson<NumsInput, BinaryState>({
   ],
   parse: (text) => parseNums(text, { minLen: 1, maxLen: 8, key: "target", keyMin: 0, keyMax: 99, keyRequired: true }),
   generate: generateBinary,
+  predict: predictBinary,
 
   Scene,
   legend: [{ cls: "s-compare", label: "mid" }, { cls: "s-found", label: "match" }, { cls: "s-stale", label: "ruled out" }],

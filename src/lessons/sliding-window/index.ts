@@ -2,6 +2,7 @@ import { defineLesson, type MemoryView } from "../../engine/types";
 import type { NumsInput } from "../parseOps";
 import Scene from "./Scene";
 import { generateWindow, parseWindow, type WindowState } from "./generate";
+import { predictWindow } from "./predict";
 import java from "./code/Main.java?raw";
 import python from "./code/main.py?raw";
 import cpp from "./code/main.cpp?raw";
@@ -25,6 +26,7 @@ export default defineLesson<NumsInput, WindowState>({
   ],
   parse: parseWindow,
   generate: generateWindow,
+  predict: predictWindow,
 
   Scene,
   legend: [{ cls: "s-active", label: "entering" }, { cls: "s-swap", label: "leaving" }, { cls: "s-found", label: "best so far" }],

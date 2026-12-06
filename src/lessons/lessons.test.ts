@@ -17,7 +17,9 @@ const READY = new Set([
   "bubble-sort", "selection-sort", "insertion-sort", "merge-sort", "quick-sort", "counting-sort",
   "fibonacci", "climbing-stairs", "coin-change", "knapsack", "lcs", "edit-distance", "bit-manipulation", "greedy-intervals",
   "representations", "bfs", "dfs", "topological-sort", "dijkstra", "union-find", "kruskal-and-prim",
-  "tree-traversals", "bst", "avl-rotations", "binary-heap", "heap-sort", "trie", "autocomplete", "segment-tree"
+  "tree-traversals", "bst", "avl-rotations", "binary-heap", "heap-sort", "trie", "autocomplete", "segment-tree",
+  "linear-search", "binary-search", "two-pointers", "sliding-window", "prefix-sums", "frequency-map-and-two-sum",
+  "fast-and-slow-pointers", "arrays", "strings", "big-o-by-counting"
 ]);
 /** Lessons whose predict questions are not written yet: the coverage checks skip them. Removed in 2c. */
 export const PENDING = new Set(LESSONS.map((l) => l.id).filter((id) => !READY.has(id)));

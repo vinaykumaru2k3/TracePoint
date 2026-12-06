@@ -1,6 +1,7 @@
 import { defineLesson, type MemoryView } from "../../engine/types";
 import Scene from "./Scene";
 import { generatePrefix, parsePrefix, type PrefixInput, type PrefixState } from "./generate";
+import { predictPrefix } from "./predict";
 import java from "./code/Main.java?raw";
 import python from "./code/main.py?raw";
 import cpp from "./code/main.cpp?raw";
@@ -24,6 +25,7 @@ export default defineLesson<PrefixInput, PrefixState>({
   ],
   parse: parsePrefix,
   generate: generatePrefix,
+  predict: predictPrefix,
 
   Scene,
   legend: [{ cls: "s-active", label: "being written" }, { cls: "s-compare", label: "subtracted" }, { cls: "s-found", label: "range and total" }],

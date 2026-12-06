@@ -2,6 +2,7 @@ import { defineLesson, type MemoryView } from "../../engine/types";
 import { parseNums, type NumsInput } from "../parseOps";
 import Scene from "./Scene";
 import { generateBigO, type BigOState } from "./generate";
+import { predictBigO } from "./predict";
 import java from "./code/Main.java?raw";
 import python from "./code/main.py?raw";
 import cpp from "./code/main.cpp?raw";
@@ -25,6 +26,7 @@ export default defineLesson<NumsInput, BigOState>({
   ],
   parse: (text) => parseNums(text, { minLen: 2, maxLen: 6 }),
   generate: generateBigO,
+  predict: predictBigO,
 
   Scene,
   legend: [{ cls: "s-active", label: "sum step" }, { cls: "s-compare", label: "pair checked" }, { cls: "s-found", label: "match" }],

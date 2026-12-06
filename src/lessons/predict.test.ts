@@ -52,6 +52,26 @@ import type { HsState } from "./heap-sort/generate";
 import type { TrieState } from "./trie/generate";
 import type { AcState } from "./autocomplete/generate";
 import type { SegState } from "./segment-tree/generate";
+import linearSearch from "./linear-search";
+import binarySearch from "./binary-search";
+import twoPointers from "./two-pointers";
+import slidingWindow from "./sliding-window";
+import prefixSums from "./prefix-sums";
+import twoSum from "./frequency-map-and-two-sum";
+import fastSlow from "./fast-and-slow-pointers";
+import arrays from "./arrays";
+import strings from "./strings";
+import bigO from "./big-o-by-counting";
+import type { LinearState } from "./linear-search/generate";
+import type { BinaryState } from "./binary-search/generate";
+import type { TwoPtrState } from "./two-pointers/generate";
+import type { WindowState } from "./sliding-window/generate";
+import type { PrefixState } from "./prefix-sums/generate";
+import type { FmState } from "./frequency-map-and-two-sum/generate";
+import type { FsState } from "./fast-and-slow-pointers/generate";
+import type { ArrayState } from "./arrays/generate";
+import type { StringState } from "./strings/generate";
+import type { BigOState } from "./big-o-by-counting/generate";
 
 type AnyL = Parameters<typeof run>[0];
 
@@ -507,6 +527,141 @@ describe("treekit predict helpers", () => {
       [traversals, "7"], [bst, "insert 1"], [bst, "search 1"], [bst, "delete 1"], [avl, "1"], [avl, "1 1"],
       [heap, "pop"], [heap, "push 1"], [heapSort, "1 2"], [trie, "insert a"], [trie, "search a"],
       [autocomplete, "a, prefix a"], [autocomplete, "a, prefix b"], [segment, "array 7, query 0 0"]
+    ] as const) {
+      expect(() => asks(lesson, text), `${lesson.id} ${text}`).not.toThrow();
+    }
+  });
+});
+
+describe("row and search lesson predict helpers", () => {
+  it("binary search keeps the right half for 7 in 1 3 5 7 9, and always the side the target is on", () => {
+    expect(picked(asks<BinaryState>(binarySearch, "1 3 5 7 9 target 7")[0].ask)).toBe("Right half");
+    for (const text of allTexts(binarySearch)) {
+      const all = asks<BinaryState>(binarySearch, text);
+      expect(all.length, text).toBeGreaterThan(0);
+      for (const { i, ask, steps } of all) {
+        const { nums, mid, target, moved } = steps[i + 1].state;
+        expect(picked(ask) === "Right half", `${text} ${i}`).toBe(moved === "lo");
+        expect(picked(ask) === "Right half", `${text} ${i}`).toBe(nums[mid!] < target);
+      }
+    }
+  });
+
+  it("linear search stops exactly at the first cell equal to the target", () => {
+    for (const text of allTexts(linearSearch)) {
+      for (const { i, ask, steps } of asks<LinearState>(linearSearch, text)) {
+        const next = steps[i + 1], { nums, i: k, target } = next.state;
+        expect(picked(ask) === "Yes", `${text} ${i}`).toBe(next.kind === "found");
+        expect(picked(ask) === "Yes", `${text} ${i}`).toBe(nums.indexOf(target) === k);
+      }
+    }
+  });
+
+  it("two pointers moves the pointer the sum calls for, and stops on the pair", () => {
+    for (const text of allTexts(twoPointers)) {
+      for (const { i, ask, steps } of asks<TwoPtrState>(twoPointers, text)) {
+        const { nums, lo, hi, target, moved } = steps[i + 1].state, sum = nums[lo] + nums[hi];
+        const want = sum === target ? "Stop: the pair is found" : sum < target ? "lo moves right" : "hi moves left";
+        expect(picked(ask), `${text} ${i}`).toBe(want);
+        if (sum !== target) expect(moved, `${text} ${i}`).toBe(sum < target ? "lo" : "hi");
+      }
+    }
+  });
+
+  it("sliding window answers Yes exactly when the new sum beats the old best", () => {
+    for (const text of allTexts(slidingWindow)) {
+      for (const { i, ask, steps } of asks<WindowState>(slidingWindow, text)) {
+        const cur = steps[i].state, next = steps[i + 1].state;
+        expect(picked(ask) === "Yes", `${text} ${i}`).toBe(next.improved);
+        expect(picked(ask) === "Yes", `${text} ${i}`).toBe(next.sum > cur.best!);
+        expect(next.sum).toBe(next.nums.slice(next.lo, next.hi + 1).reduce((a, b) => a + b, 0));
+      }
+    }
+  });
+
+  it("prefix sums answer with the running total and the range sum", () => {
+    for (const text of allTexts(prefixSums)) {
+      for (const { i, ask, steps } of asks<PrefixState>(prefixSums, text)) {
+        const next = steps[i + 1], { nums } = next.state, a = Number(picked(ask));
+        const total = (l: number, r: number) => nums.slice(l, r + 1).reduce((x, y) => x + y, 0);
+        if (next.kind === "add") {
+          const k = next.state.p.findIndex((v, j) => v !== null && steps[i].state.p[j] === null);
+          expect(a, `${text} ${i}`).toBe(next.state.p[k]);
+          expect(a, `${text} ${i}`).toBe(total(0, k - 1));
+        } else {
+          const [l, r] = next.state.q!;
+          expect(String(a), `${text} ${i}`).toBe(next.ret);
+          expect(a, `${text} ${i}`).toBe(total(l, r));
+        }
+      }
+    }
+  });
+
+  it("two-sum answers Yes exactly when the partner was seen, and a No is followed by remembering the number", () => {
+    for (const text of allTexts(twoSum)) {
+      for (const { i, ask, steps } of asks<FmState>(twoSum, text)) {
+        const next = steps[i + 1], k = next.state.i!, { nums, target } = next.state;
+        expect(picked(ask) === "Yes", `${text} ${i}`).toBe(next.kind === "found");
+        expect(picked(ask) === "Yes", `${text} ${i}`).toBe(nums.slice(0, k).includes(target - nums[k]));
+        if (picked(ask) === "No") expect(steps[i + 2].kind, `${text} ${i}`).toBe("add");
+      }
+    }
+  });
+
+  it("fast and slow answer Yes exactly when fast lands on slow's node", () => {
+    for (const text of allTexts(fastSlow)) {
+      const all = asks<FsState>(fastSlow, text);
+      expect(all.length, text).toBeGreaterThan(0);
+      for (const { i, ask, steps } of all) {
+        const next = steps[i + 1];
+        expect(picked(ask) === "Yes", `${text} ${i}`).toBe(next.kind === "found");
+        expect(picked(ask) === "Yes", `${text} ${i}`).toBe(next.state.fast === next.state.slow);
+      }
+    }
+  });
+
+  it("arrays name the value the shift copies: the last one for insert, the one after the gap for remove", () => {
+    for (const text of allTexts(arrays)) {
+      for (const { i, ask, steps } of asks<ArrayState>(arrays, text)) {
+        const cur = steps[i].state, next = steps[i + 1].state, a = Number(picked(ask));
+        expect(a, `${text} ${i}`).toBe(cur.data[next.from]);
+        expect(a, `${text} ${i}`).toBe(next.data[next.at]);
+        expect(Math.abs(next.at - next.from)).toBe(1);
+      }
+    }
+    const first = asks<ArrayState>(arrays, "append 1, append 2, append 3, insert 0 9")[0];
+    expect(picked(first.ask)).toBe("3");
+  });
+
+  it("strings append the word back to front and call a palindrome by comparing", () => {
+    for (const text of allTexts(strings)) {
+      for (const { i, ask, steps } of asks<StringState>(strings, text)) {
+        const next = steps[i + 1].state, a = picked(ask), word = next.s.join("");
+        if (a === "Yes" || a === "No") expect(a === "Yes", `${text} ${i}`).toBe([...word].reverse().join("") === word);
+        else {
+          expect(a, `${text} ${i}`).toBe(next.out[next.out.length - 1]);
+          expect(a, `${text} ${i}`).toBe(next.s[next.s.length - next.out.length]);
+        }
+      }
+    }
+  });
+
+  it("big-o names the next pair of the nested loop", () => {
+    for (const text of allTexts(bigO)) {
+      for (const { i, ask, steps } of asks<BigOState>(bigO, text)) {
+        const cur = steps[i].state, next = steps[i + 1].state, n = cur.nums.length;
+        expect(picked(ask), `${text} ${i}`).toBe(`a[${next.i}] and a[${next.j}]`);
+        const want = cur.j + 1 < n ? [cur.i, cur.j + 1] : [cur.i + 1, cur.i + 2];
+        expect([next.i, next.j], `${text} ${i}`).toEqual(want);
+      }
+    }
+  });
+
+  it("every row and search lesson survives its smallest inputs", () => {
+    for (const [lesson, text] of [
+      [linearSearch, "1 target 1"], [linearSearch, "1 target 2"], [binarySearch, "1 target 1"], [binarySearch, "1 target 2"],
+      [twoPointers, "1 2 target 3"], [slidingWindow, "1 2 k 1"], [prefixSums, "1 2 query 0 0"], [twoSum, "1 2 target 2"],
+      [fastSlow, "1 2"], [arrays, "append 1"], [strings, "aaa"], [bigO, "1 2"]
     ] as const) {
       expect(() => asks(lesson, text), `${lesson.id} ${text}`).not.toThrow();
     }
