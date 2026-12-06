@@ -239,7 +239,7 @@ function LessonView({ lesson, stepParam, view, progress, onVisit, courseOpen, on
               <Icon name={whole ? "focus" : "expand"} size={12} />Show all
             </button>
             {lesson.predict && <button className="btn sm predict-tgl" type="button" onClick={predict.toggle} aria-pressed={predict.on} aria-label="Predict" title="Guess each move before it is shown"><Icon name="guess" size={12} /><span className="lbl">Predict</span></button>}
-            <button className="btn sm" type="button" onClick={player.reset} disabled={idx === 0}>Reset</button>
+            <button className="btn sm reset" type="button" onClick={player.reset} disabled={idx === 0} aria-label="Reset"><Icon name="replay" size={12} /><span className="lbl">Reset</span></button>
             <button className="btn sm speed" ref={speedRef} type="button" onClick={player.cycleSpeed} aria-label={`Playback speed ${player.speed}×`}>Speed {player.speed}×</button>
             <button className="btn play" type="button" onClick={player.toggle}>
               <Icon name={player.playing ? "pause" : idx === last ? "replay" : "play"} size={12} />

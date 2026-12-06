@@ -103,14 +103,15 @@ describe("predict on the lesson page", () => {
     const ctl = at("/binary-search/2").match(/<div class="stage-ctl">.*?<\/div>/)![0];
     expect(ctl).toMatch(/<button[^>]*aria-pressed="true"[^>]*>(?:<[^>]+>)*Predict/);
     expect(ctl).toMatch(/<button[^>]*class="btn sm predict-tgl"[^>]*aria-label="Predict"/);
+    expect(ctl).toMatch(/<button[^>]*class="btn sm reset"[^>]*aria-label="Reset"/);
   });
 
-  it("keeps the stage controls on one row on a phone: the switch goes icon-only", () => {
+  it("keeps the stage controls on one row on a phone: Predict and Reset go icon-only", () => {
     const css: string = readFileSync("src/app.css", "utf8");
     const from = css.indexOf("@media (max-width: 560px) {");
     const phone = css.slice(from, css.indexOf("\n}\n", from));
     expect(phone).not.toMatch(/\.stage-ctl\s*\{[^}]*flex-wrap:\s*wrap/);
-    expect(phone).toMatch(/\.stage-ctl \.predict-tgl \.lbl\s*\{[^}]*clip:/);
+    expect(phone).toMatch(/\.stage-ctl \.predict-tgl \.lbl, \.stage-ctl \.reset \.lbl\s*\{[^}]*clip:/);
   });
 
   it("names the step with ? and offers Show me in the phone step bar", () => {

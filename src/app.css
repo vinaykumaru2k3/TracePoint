@@ -172,6 +172,8 @@ a { color: inherit; text-decoration: none; }
 .stage-ctl { margin-left: auto; display: flex; gap: 6px; align-items: center; }
 .stage-ctl .zoom[aria-pressed="true"], .stage-ctl .predict-tgl[aria-pressed="true"] { border-color: var(--inv-bg); background: var(--inv-bg); color: var(--inv-fg); }
 .stage-ctl .btn.speed { min-inline-size: 96px; font-variant-numeric: tabular-nums; }
+/* Reset reads as a word above 560px; its icon stands in for the word on a phone */
+.stage-ctl .reset .icon { display: none; }
 /* Play is a strong secondary (edge outline); Next in the explanation is the one primary. */
 .stage-ctl .play { position: relative; overflow: hidden; padding: 4px 14px; gap: 8px; justify-content: center; min-width: 104px; border-color: var(--edge); font-size: 12px; }
 /* countdown to the next step while playing, along the play button's bottom edge */
@@ -539,9 +541,10 @@ button.opt:hover { background: var(--surface-2); }
   .stage-ctl .btn.speed { min-inline-size: 90px; }
   .stage-ctl .play { min-inline-size: 84px; padding-inline: 10px; }
   .stage-ctl .zoom .icon { display: none; }
-  /* the Predict switch goes icon-only (its name stays for screen readers), so the controls keep one row */
-  .stage-ctl .predict-tgl { padding-inline: 8px; }
-  .stage-ctl .predict-tgl .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  /* Predict and Reset go icon-only (their names stay for screen readers), so the controls keep one row */
+  .stage-ctl .reset .icon { display: inline-block; }
+  .stage-ctl .predict-tgl, .stage-ctl .reset { padding-inline: 8px; }
+  .stage-ctl .predict-tgl .lbl, .stage-ctl .reset .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   /* the question sits last in the explanation, directly above the step bar */
   .flow-main .explain .ask { order: 1; }
   .flow-main .explain .pane-title, .flow-main .explain .nav, .flow-main .explain .keys, .flow-main .explain .keys-hint, .flow-main .explain > .head { display: none; }
