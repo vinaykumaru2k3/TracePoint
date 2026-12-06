@@ -10,6 +10,16 @@ import insertion from "./insertion-sort";
 import merge from "./merge-sort";
 import quick from "./quick-sort";
 import counting from "./counting-sort";
+import { changedCell, type DPState } from "./dpkit";
+import fibonacci from "./fibonacci";
+import stairs from "./climbing-stairs";
+import coinChange from "./coin-change";
+import knapsack from "./knapsack";
+import lcs from "./lcs";
+import editDistance from "./edit-distance";
+import bits from "./bit-manipulation";
+import greedy from "./greedy-intervals";
+import type { KnapState } from "./knapsack/generate";
 
 type AnyL = Parameters<typeof run>[0];
 
@@ -110,6 +120,87 @@ describe("sortkit predict helpers", () => {
   it("every sort survives a 2-element input", () => {
     for (const lesson of [bubble, selection, insertion, merge, quick, counting]) {
       for (const text of ["3 1", "1 3", "2 2"]) expect(() => asks(lesson, text), `${lesson.id} ${text}`).not.toThrow();
+    }
+  });
+});
+
+describe("dpkit predict helpers", () => {
+  const row = (vs: (number | string)[]): DPState => ({ kind: "row", cells: vs.map((v) => ({ v })) }) as DPState;
+
+  it("changedCell finds the one cell that changed", () => {
+    expect(changedCell(row([1, "_", "_"]), row([1, 2, "_"]))).toEqual({ r: 0, c: 1, v: 2 });
+    expect(changedCell(row([1, 2]), row([1, 2]))).toBeNull();
+    expect(changedCell(row([1, "_", "_"]), row([1, 2, 3]))).toBeNull();
+  });
+
+  it("knapsack's cell answer is the value written into next.state.grid, and the true best", () => {
+    const text = "items 1:1, 2:3 cap 5";
+    const all = asks<KnapState>(knapsack, text);
+    expect(all.length).toBeGreaterThan(0);
+    const items = [{ w: 1, v: 1 }, { w: 2, v: 3 }];
+    for (const { i, ask, steps } of all) {
+      const cell = changedCell(steps[i].state, steps[i + 1].state)!;
+      const grid = (steps[i + 1].state as Extract<DPState, { kind: "grid" }>).grid;
+      expect(Number(picked(ask))).toBe(grid[cell.r][cell.c].v);
+      // Independent check: the 0/1 knapsack recurrence from the row above.
+      const up = (c: number) => Number(grid[cell.r - 1][c].v);
+      const it = items[cell.r - 1];
+      const best = it.w <= cell.c ? Math.max(up(cell.c), up(cell.c - it.w) + it.v) : up(cell.c);
+      expect(Number(picked(ask))).toBe(best);
+    }
+  });
+
+  it("fibonacci's call outcome follows the next step's kind", () => {
+    for (const { i, ask, steps } of asks<any>(fibonacci, "6")) {
+      const next = steps[i + 1];
+      const a = picked(ask);
+      if (a === "It is a base case") expect(next.kind).toBe("check");
+      else if (a === "It reads the memo") expect(next.kind).toBe("found");
+      else if (a.startsWith("It calls")) expect(next.state.op).toMatch(/^call fib/);
+      else expect(Number(a)).toBe(changedCell(steps[i].state, next.state)!.v);
+    }
+  });
+
+  it("climbing-stairs, lcs and edit-distance answer with the written cell", () => {
+    for (const [lesson, text] of [[stairs, "10"], [lcs, "AGCAT GAC"], [lcs, "ABCDEF ABCDEF"], [editDistance, "horse ros"], [editDistance, "ros horse"]] as const) {
+      const all = asks<DPState>(lesson, text);
+      expect(all.length, `${lesson.id}`).toBeGreaterThan(0);
+      for (const { i, ask, steps } of all) expect(Number(picked(ask)), `${lesson.id} ${i}`).toBe(changedCell(steps[i].state, steps[i + 1].state)!.v);
+    }
+  });
+
+  it("coin-change answers Yes exactly when the next step improves dp, and names the coin used", () => {
+    for (const text of ["coins 1 3 4, amount 6", "coins 1 2 5, amount 11"]) {
+      for (const { i, ask, steps } of asks<any>(coinChange, text)) {
+        const next = steps[i + 1];
+        if (next.kind === "found") expect(Number(picked(ask))).toBe(next.state.picked[next.state.picked.length - 1]);
+        else expect(picked(ask) === "Yes", `${text} ${i}`).toBe(next.kind === "add");
+      }
+    }
+  });
+
+  it("bit-manipulation's answer is the next step's result", () => {
+    for (const text of ["13 & 6, 13 | 6, 13 ^ 6, 13 << 1, 13 >> 2, count 13, pow2 16", "200 << 1, 200 << 3, 200 >> 3, 255 >> 7", "pow2 16, pow2 12, pow2 0, pow2 1"]) {
+      const all = asks<any>(bits, text);
+      expect(all.length).toBeGreaterThan(0);
+      for (const { i, ask, steps } of all) {
+        const next = steps[i + 1], a = picked(ask);
+        if (a === "Yes" || a === "No") expect(String(a === "Yes")).toBe(next.state.res);
+        else if (next.kind === "remove") expect(Number(a)).toBe(next.state.value);
+        else expect(a).toBe(next.state.res);
+      }
+    }
+  });
+
+  it("greedy-intervals answers Yes exactly when the interval is taken", () => {
+    for (const text of ["1-3, 2-5, 4-7, 1-8, 5-9, 8-10", "1-5, 2-6, 3-7, 4-8"]) {
+      for (const { i, ask, steps } of asks<any>(greedy, text)) expect(picked(ask) === "Yes", `${text} ${i}`).toBe(steps[i + 1].kind === "add");
+    }
+  });
+
+  it("every DP lesson survives its smallest inputs", () => {
+    for (const [lesson, text] of [[fibonacci, "0"], [fibonacci, "1"], [stairs, "1"], [stairs, "2"], [coinChange, "coins 2, amount 1"], [knapsack, "items 1:1 cap 1"], [lcs, "A B"], [editDistance, "- a"], [bits, "count 0"], [greedy, "1-2"]] as const) {
+      expect(() => asks(lesson, text), `${lesson.id} ${text}`).not.toThrow();
     }
   });
 });

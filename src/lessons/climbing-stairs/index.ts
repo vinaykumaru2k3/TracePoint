@@ -2,6 +2,7 @@ import { defineLesson } from "../../engine/types";
 import DPScene from "../DPScene";
 import { parseInts } from "../dpkit";
 import { generateClimbingStairs, type StairsState } from "./generate";
+import { predictClimbingStairs } from "./predict";
 import java from "./code/Main.java?raw";
 import python from "./code/main.py?raw";
 import cpp from "./code/main.cpp?raw";
@@ -28,6 +29,7 @@ export default defineLesson<number, StairsState>({
     return r.ok ? { ok: true, input: r.input[0] } : r;
   },
   generate: generateClimbingStairs,
+  predict: predictClimbingStairs,
 
   Scene: DPScene,
   legend: [{ cls: "s-active", label: "cell being written" }, { cls: "s-compare", label: "cells read" }, { cls: "s-found", label: "answer" }, { cls: "s-stale", label: "not computed yet" }],

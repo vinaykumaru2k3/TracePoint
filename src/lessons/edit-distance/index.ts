@@ -2,6 +2,7 @@ import { defineLesson } from "../../engine/types";
 import DPScene from "../DPScene";
 import { parseWords, tableMemory } from "../dpkit";
 import { generateEdit, type EditInput, type EditState } from "./generate";
+import { predictEdit } from "./predict";
 import java from "./code/Main.java?raw";
 import python from "./code/main.py?raw";
 import cpp from "./code/main.cpp?raw";
@@ -39,6 +40,7 @@ export default defineLesson<EditInput, EditState>({
     return { ok: true, input: { a, b } };
   },
   generate: generateEdit,
+  predict: predictEdit,
 
   Scene: DPScene,
   legend: [{ cls: "s-active", label: "cell being written" }, { cls: "s-compare", label: "cells read" }, { cls: "s-found", label: "answer and path back" }],

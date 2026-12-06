@@ -2,6 +2,7 @@ import { defineLesson } from "../../engine/types";
 import DPScene from "../DPScene";
 import { parseInts, tableMemory } from "../dpkit";
 import { generateKnapsack, type KnapInput, type KnapState } from "./generate";
+import { predictKnapsack } from "./predict";
 import java from "./code/Main.java?raw";
 import python from "./code/main.py?raw";
 import cpp from "./code/main.cpp?raw";
@@ -45,6 +46,7 @@ export default defineLesson<KnapInput, KnapState>({
     return { ok: true, input: { items: w.input.map((x, k) => ({ w: x, v: v.input[k] })), cap: c.input[0] } };
   },
   generate: generateKnapsack,
+  predict: predictKnapsack,
 
   Scene: DPScene,
   legend: [{ cls: "s-active", label: "cell being written" }, { cls: "s-compare", label: "cells read" }, { cls: "s-found", label: "answer and items taken" }],

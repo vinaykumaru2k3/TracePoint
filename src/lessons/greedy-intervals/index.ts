@@ -2,6 +2,7 @@ import { defineLesson, type ParseResult } from "../../engine/types";
 import DPScene from "../DPScene";
 import { tableMemory } from "../dpkit";
 import { generateGreedy, MAX_END, type GreedyInput, type GreedyState } from "./generate";
+import { predictGreedy } from "./predict";
 import java from "./code/Main.java?raw";
 import python from "./code/main.py?raw";
 import cpp from "./code/main.cpp?raw";
@@ -46,6 +47,7 @@ export default defineLesson<GreedyInput, GreedyState>({
   ],
   parse: parseIntervals,
   generate: generateGreedy,
+  predict: predictGreedy,
 
   Scene: DPScene,
   legend: [
