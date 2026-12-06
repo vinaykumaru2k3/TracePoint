@@ -671,9 +671,22 @@ describe("row and search lesson predict helpers", () => {
       for (const { i, ask, steps } of asks<BigOState>(bigO, text)) {
         const cur = steps[i].state, next = steps[i + 1].state, n = cur.nums.length;
         expect(picked(ask), `${text} ${i}`).toBe(`a[${next.i}] and a[${next.j}]`);
+        // Every option is a real pair inside the array, so no option is ruled out by its indices alone.
+        expect(ask.options.length, `${text} ${i}`).toBeGreaterThanOrEqual(2);
+        for (const o of ask.options) {
+          const [, x, y] = /^a\[(\d+)\] and a\[(\d+)\]$/.exec(o)!.map(Number);
+          expect(x < y && y < n, `${text} ${i}: ${o}`).toBe(true);
+        }
         const want = cur.j + 1 < n ? [cur.i, cur.j + 1] : [cur.i + 1, cur.i + 2];
         expect([next.i, next.j], `${text} ${i}`).toEqual(want);
       }
+    }
+  });
+
+  it("every row, list and recursion truth test above has asks to check", () => {
+    for (const lesson of [linearSearch, twoPointers, slidingWindow, prefixSums, twoSum, arrays, strings, bigO,
+      stack, queue, deque, callStack]) {
+      expect(allTexts(lesson).reduce((k, t) => k + asks(lesson, t).length, 0), lesson.id).toBeGreaterThan(0);
     }
   });
 
