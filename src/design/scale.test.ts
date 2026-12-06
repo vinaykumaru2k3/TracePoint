@@ -25,7 +25,7 @@ describe("type scale", () => {
   it("the explanation leads: title and body use the title and content tiers", () => {
     expect(rule(".explain h2")).toContain("font-size: var(--fs-title)");
     expect(rule(".explain .say")).toContain("font-size: var(--fs-content)");
-    expect(rule(".idea")).toContain("font-size: var(--fs-content)");
+    expect(rule(".idea, .ask")).toContain("font-size: var(--fs-content)");
   });
 
   it("no bare .explain p rule can override the key legend or the hint", () => {

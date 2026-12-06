@@ -5,7 +5,7 @@ import type { PredictApi } from "./usePredict";
 /** The result in words: what the result line shows and the live region says. */
 export function resultText(ask: Ask, pick: number): string {
   const right = ask.options[ask.answer];
-  return pick === ask.answer ? `Right: ${right}.` : `Not quite. You picked ${ask.options[pick]}; it was ${right}. ${ask.why}`;
+  return pick === ask.answer ? `Right: ${right}` : `Not quite. You picked ${ask.options[pick]}; it was ${right}. ${ask.why}`;
 }
 
 /** What the predict controls do: an answer (or Show me) is recorded, then the next step is revealed. */
@@ -27,7 +27,7 @@ export function PredictAsk({ ask, onPick, onSkip }: { ask: Ask; onPick(n: number
       <p id="ask-q" tabIndex={-1}>{ask.q}</p>
       <ol className="opts">
         {ask.options.map((o, i) => (
-          <li key={o}>
+          <li key={i}>
             <button type="button" className="opt" aria-describedby="ask-q" onClick={() => onPick(i)}><Kbd>{i + 1}</Kbd><span>{o}</span></button>
           </li>
         ))}
@@ -58,7 +58,7 @@ export function PredictResult({ ask, pick, line = false }: { ask: Ask; pick: num
           const cls = `opt${isAnswer ? " answer" : isPick ? " wrong" : ""}`;
           const mark = isAnswer ? (isPick ? "Your pick, the answer" : "The answer") : isPick ? "Your pick" : null;
           return (
-            <li key={o} className={cls} aria-disabled="true">
+            <li key={i} className={cls} aria-disabled="true">
               <span className="n" aria-hidden="true">{i + 1}</span><span>{o}</span>
               {mark && <span className="mark" role="img" aria-label={mark}><Icon name={isAnswer ? "check" : "close"} size={12} /></span>}
             </li>

@@ -21,11 +21,16 @@ export function scrubKey(key: string, idx: number, last: number): number | null 
   return Math.max(0, Math.min(last, to));
 }
 
+/* The neutral fill kindColor gives an unknown kind; the tick's border keeps it visible on the track. */
+const HIDDEN_K = kindColor("");
+
 interface Props {
   steps: AnyStep[]; idx: number; reached: number;
   /** The short name on the knob. */
   name(i: number): string;
   title(i: number): string;
+  /** A step kept back (predict): its tick shows no kind colour. */
+  hidden?(i: number): boolean;
   onJump(i: number): void;
 }
 
@@ -34,7 +39,7 @@ interface Props {
    track to scrub; the slider handles its own keys. Hovering previews a step's title in the header without moving
    the playhead. The track always fits its width, however long the run. It owns the hover and drag state, so a
    hover re-renders only this component. */
-export default function Scrubber({ steps, idx, reached, name, title, onJump }: Props) {
+export default function Scrubber({ steps, idx, reached, name, title, hidden, onJump }: Props) {
   const [peek, setPeek] = useState<number | null>(null);
   const scrubRef = useRef<HTMLDivElement>(null);
   const scrubbing = useRef(false);
@@ -87,7 +92,7 @@ export default function Scrubber({ steps, idx, reached, name, title, onJump }: P
         onPointerLeave={() => setPeek(null)} onKeyDown={onKeyDown}
         style={{ "--x": (idx + 0.5) / steps.length } as CSSProperties}>
         <ol className="scrub-ticks" aria-hidden="true" style={{ gridTemplateColumns: `repeat(${steps.length}, minmax(0, 1fr))` }}>
-          {steps.map((s, i) => <li key={i} className={tickCls(i)} style={{ "--k": kindColor(s.kind) } as CSSProperties} />)}
+          {steps.map((s, i) => <li key={i} className={tickCls(i)} style={{ "--k": hidden?.(i) ? HIDDEN_K : kindColor(s.kind) } as CSSProperties} />)}
         </ol>
         <div className="scrub-base" aria-hidden="true"><i style={{ width: at(idx) }} /></div>
         <span className="scrub-head" aria-hidden="true" style={{ left: at(idx) }}>

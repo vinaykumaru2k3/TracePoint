@@ -55,7 +55,7 @@ describe("PredictResult", () => {
     expect(wrong).toContain("Not quite. You picked Left half; it was Right half.");
   });
   it("words the result for the live region", () => {
-    expect(resultText(ASK, 1)).toBe("Right: Right half.");
+    expect(resultText(ASK, 1)).toBe("Right: Right half");
     expect(resultText(ASK, 0)).toBe(`Not quite. You picked Left half; it was Right half. ${ASK.why}`);
   });
 });

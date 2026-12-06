@@ -174,6 +174,7 @@ function LessonView({ lesson, stepParam, view, progress, onVisit, courseOpen, on
   }, [idx, asking]);
   const hiddenStep = predict.hidden;
   const scrubName = useCallback((i: number) => (hiddenStep(i, idx) ? "?" : stepName(steps, i, runOp)), [hiddenStep, idx, steps, runOp]);
+  const scrubHidden = useCallback((i: number) => hiddenStep(i, idx), [hiddenStep, idx]);
   const stepTitle = useCallback((i: number) => (hiddenStep(i, idx) ? "Hidden until you answer" : steps[i].title), [hiddenStep, idx, steps]);
 
   const run = (raw: string) => {
@@ -197,7 +198,7 @@ function LessonView({ lesson, stepParam, view, progress, onVisit, courseOpen, on
   usePageFocus(h1Ref, `${lesson.id}/${view}`);
   /* One announcement per step: its number, title and text. Quiet while playing, so it does not queue up;
      pausing announces the step it landed on. */
-  const said = player.playing ? "" : `${verdict ? `${verdict} ` : ""}${stepOf}. ${step.title}. ${step.text}`;
+  const said = player.playing ? "" : `${verdict ? `${verdict}${verdict.endsWith(".") ? "" : "."} ` : ""}${stepOf}. ${step.title}. ${step.text}`;
   const sceneState = describeMemory(lesson.memory(step));
 
   const playLabel = player.playing ? "Pause" : idx === last ? "Replay" : "Play";
@@ -284,7 +285,7 @@ function LessonView({ lesson, stepParam, view, progress, onVisit, courseOpen, on
 
   const rail = (
     <Fragment key="rail">
-      <Scrubber steps={steps} idx={idx} reached={reached} name={scrubName} title={stepTitle} onJump={player.jump} />
+      <Scrubber steps={steps} idx={idx} reached={reached} name={scrubName} title={stepTitle} hidden={scrubHidden} onJump={player.jump} />
       {showTip && (
         <div className="tip">
           <p>

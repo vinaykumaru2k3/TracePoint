@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { MemoryRouter } from "react-router-dom";
 import { LESSON_BY_ID } from "../lessons";
 import { runOpOf, stepName } from "../engine/stepName";
+import { kindColor } from "../design/ui";
 import type { PredictPick } from "./usePredict";
 // @ts-expect-error node:fs has no types in the app tsconfig
 import { readFileSync } from "node:fs";
@@ -66,6 +67,23 @@ describe("predict on the lesson page", () => {
     const slider = html.match(/<div class="scrub"[^>]*>/)![0];
     expect(text(slider)).not.toContain(steps[2].title);
     expect(html).toContain('aria-valuetext="Step 2 of');
+    /* The question itself may name the next value, so the stop name is checked where steps are named: the timeline and Next. */
+    const name = stepName(steps, 2, runOpOf(steps));
+    const rail = html.match(/<div class="rail-wrap">.*?<div class="scrub-scale"/)![0];
+    expect(text(rail)).not.toContain(name);
+    expect(nextBtn(html)).not.toContain(name);
+  });
+
+  it("gives hidden ticks no kind colour", () => {
+    const ticks = (html: string) => [...html.match(/<ol class="scrub-ticks".*?<\/ol>/)![0].matchAll(/--k:([^;"]+)/g)].map((m) => m[1]);
+    const open = ticks(at("/binary-search/2"));
+    for (let i = 2; i < steps.length; i++) {
+      expect(open[i], `tick ${i + 1}`).toBe(kindColor(""));
+      if (kindColor(steps[i].kind) !== kindColor("")) expect(open[i]).not.toBe(kindColor(steps[i].kind));
+    }
+    expect(open[1]).toBe(kindColor(steps[1].kind));
+    data["tracepoint-predict"] = "0";
+    expect(ticks(at("/binary-search/2"))[2]).toBe(kindColor(steps[2].kind));
   });
 
   it("a right answer lands on step 3 saying Right, also in the live region", () => {
