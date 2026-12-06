@@ -109,6 +109,7 @@ a { color: inherit; text-decoration: none; }
 .lnk.on { background: var(--surface-2); font-weight: 600; }
 .lnk.on::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: var(--signal); border-radius: 1px; }
 .lnk.soon { color: var(--muted-2); padding-left: 30px; }
+.lnk .check-tag { margin-left: auto; color: var(--muted-2); font-family: var(--mono); font-size: 11px; font-variant-numeric: tabular-nums; }
 .lnk .soon-tag { margin-left: auto; font-family: var(--mono); font-size: 11px; }
 /* completion marks: an empty ring, a ring that fills with the steps reached, then a closed ring with a check inside */
 .ring { flex: none; display: block; }

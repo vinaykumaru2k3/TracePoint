@@ -42,3 +42,20 @@ describe("folder colours", () => {
     expect(css).toMatch(/\.sec\[open\] > ul\s*\{[^}]*border-left:\s*1px solid var\(--sec\)/);
   });
 });
+
+describe("explorer check mark", () => {
+  const render = (checks?: Record<string, { right: number; total: number }>) =>
+    renderToStaticMarkup(<MemoryRouter><CourseSidebar currentId="arrays" currentIdx={1} progress={{}} checks={checks} /></MemoryRouter>);
+  it("shows a muted score and screen-reader words for a scored lesson", () => {
+    const html = render({ arrays: { right: 3, total: 5 } });
+    expect(html).toContain('<small class="check-tag" aria-hidden="true">3/5</small>');
+    expect(html).toContain(", check 3 of 5");
+  });
+  it("shows no mark without a score and leaves the ring alone", () => {
+    const html = render();
+    expect(html).not.toContain("check-tag");
+    expect(html).not.toContain("check 3 of 5");
+    expect(html).toContain('class="ring');
+  });
+});
+

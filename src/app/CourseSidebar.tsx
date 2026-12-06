@@ -4,8 +4,9 @@ import { COURSE, folderName } from "../curriculum";
 import { Icon } from "../design/ui";
 import { LESSON_META, META_BY_ID } from "../lessons/meta";
 import type { Progress } from "../hooks/useProgress";
+import type { Checks } from "../hooks/useChecks";
 
-interface Props { currentId: string; currentIdx: number; progress: Progress; /** Section whose guide is open, if any. */ guideId?: string }
+interface Props { currentId: string; currentIdx: number; progress: Progress; /** Last lesson-check score per lesson. */ checks?: Checks; /** Section whose guide is open, if any. */ guideId?: string }
 
 const reachedOf = (id: string, p: Progress, cur: string, idx: number) => Math.max(p[id] ?? 0, id === cur ? idx : 0);
 const lastOf = (id: string) => Math.max(1, (META_BY_ID[id]?.steps ?? 1) - 1);
@@ -25,7 +26,7 @@ function StatusMark({ done, fraction, fresh }: { done: boolean; fraction: number
 }
 
 /** The course tree. Lessons that exist link to their theory tab until started, then to their first step, the rest are listed as "soon". */
-export default function CourseSidebar({ currentId, currentIdx, progress, guideId }: Props) {
+export default function CourseSidebar({ currentId, currentIdx, progress, checks, guideId }: Props) {
   const isDone = (id: string) => doneOf(id, reachedOf(id, progress, currentId, currentIdx));
   const completed = LESSON_META.filter((l) => isDone(l.id)).length;
   const planned = COURSE.sections.reduce((n, s) => n + s.lessons.length, 0);
@@ -65,12 +66,14 @@ export default function CourseSidebar({ currentId, currentIdx, progress, guideId
                 }
                 const reached = reachedOf(l.id, progress, currentId, currentIdx);
                 const done = doneOf(l.id, reached);
+                const sc = checks?.[l.id];
                 return (
                   <li key={l.id}>
                     <Link to={progress[l.id] === undefined ? `/${l.id}/learn` : `/${l.id}/1`} className={`lnk live${l.id === currentId ? " on" : ""}${done ? " done" : ""}`} aria-current={l.id === currentId ? "page" : undefined} title={l.name}>
                       <StatusMark done={done} fraction={reached / lastOf(l.id)} fresh={done && !doneAtMount.current!.has(l.id)} />
                       <span className="nm">{l.name}</span>
-                      <span className="sr">{done ? ", complete" : reached > 0 ? ", in progress" : ""}</span>
+                      {sc && <small className="check-tag" aria-hidden="true">{sc.right}/{sc.total}</small>}
+                      <span className="sr">{done ? ", complete" : reached > 0 ? ", in progress" : ""}{sc ? `, check ${sc.right} of ${sc.total}` : ""}</span>
                     </Link>
                   </li>
                 );

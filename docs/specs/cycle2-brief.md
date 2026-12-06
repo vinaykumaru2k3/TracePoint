@@ -1,6 +1,6 @@
 # Cycle 2 brief: from watching to producing
 
-Status: C1 built (predict mode, branch `c1-predict-mode`); C2 to C4 not started. Each milestone below gets its own plan in `docs/plans/` and one branch and PR, as in cycle 1.
+Status: C1 built (predict mode, branch `c1-predict-mode`); C2 built (lesson check, branch `c2-lesson-check`, not merged); C3 and C4 not started. Each milestone below gets its own plan in `docs/plans/` and one branch and PR, as in cycle 1.
 
 ## 1. Job and audience
 

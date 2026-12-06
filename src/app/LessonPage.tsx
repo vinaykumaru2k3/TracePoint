@@ -63,7 +63,7 @@ export default function LessonPage(props: Props) {
 }
 
 /** The page frame while a lesson's chunk loads: the course tree stays, and the centre holds the stage's height, so nothing jumps when the lesson arrives. */
-function LoadingFrame({ id, title, view, progress, courseOpen, onCloseCourse, explorer, onExplorer }: Props & { id: string; title: string }) {
+function LoadingFrame({ id, title, view, progress, checks, courseOpen, onCloseCourse, explorer, onExplorer }: Props & { id: string; title: string }) {
   const narrow = useMedia(NARROW);
   const sidebar = <CourseSidebar currentId={id} currentIdx={0} progress={progress} />;
   const busy = <main className="lesson-loading card" aria-busy="true" aria-label={`Loading ${title}`} />;
@@ -213,7 +213,7 @@ function LessonView({ lesson, stepParam, view, progress, onVisit, courseOpen, on
     if (narrow) requestAnimationFrame(() => document.getElementById("stage")?.scrollIntoView({ block: "start", behavior: reduced() ? "auto" : "smooth" }));
   };
 
-  const sidebar = <CourseSidebar currentId={lesson.id} currentIdx={isDefault && !theory ? idx : 0} progress={progress} />;
+  const sidebar = <CourseSidebar currentId={lesson.id} currentIdx={isDefault && !theory ? idx : 0} progress={progress} checks={checks} />;
   /* On the trace the explorer starts folded so the stage gets the width; the theory tab is a reading page. */
   const sideKind: ExplorerKind = theory ? "read" : "trace";
   const sideOpen = explorer[sideKind];
