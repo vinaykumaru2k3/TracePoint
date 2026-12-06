@@ -63,6 +63,17 @@ describe("LessonTabs", () => {
   });
 });
 
+describe("LessonTabs check tab", () => {
+  it("renders three links, the last to check and current", () => {
+    const h = renderToStaticMarkup(<MemoryRouter><LessonTabs id="arrays" view="check" search="" /></MemoryRouter>);
+    const links = [...h.matchAll(/<a [^>]*>/g)].map((m) => m[0]);
+    expect(links).toHaveLength(3);
+    expect(links[2]).toContain('href="/arrays/check"');
+    expect(links[2]).toContain('aria-current="page"');
+    expect(h.match(/aria-current="page"/g)?.length).toBe(1);
+  });
+});
+
 describe("theory route", () => {
   const html = at("/stack/learn");
   it("shows Watch it run and no timeline", () => {

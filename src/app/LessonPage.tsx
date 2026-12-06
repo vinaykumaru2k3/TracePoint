@@ -10,6 +10,7 @@ import { useMedia } from "../hooks/useMedia";
 import { useTip } from "../hooks/useTip";
 import { KEYS_SEEN_KEY, useStoredFlag } from "../hooks/useStoredFlag";
 import { usePageFocus, usePageTitle } from "../hooks/usePage";
+import type { Checks, Score } from "../hooks/useChecks";
 import type { Progress } from "../hooks/useProgress";
 import { CameraContext, ZoomContext, type Shot, type Zoom } from "../iso/IsoScene";
 import SceneFit from "../iso/SceneFit";
@@ -33,8 +34,10 @@ import type { ExplorerKind, ExplorerPrefs } from "../hooks/useExplorer";
 import TheoryView, { LessonTabs } from "./TheoryView";
 
 interface Props {
-  view: "theory" | "trace"; progress: Progress; onVisit(id: string, idx: number): void; courseOpen: boolean; onCloseCourse(): void;
+  view: "theory" | "trace" | "check"; progress: Progress; onVisit(id: string, idx: number): void; courseOpen: boolean; onCloseCourse(): void;
   explorer: ExplorerPrefs; onExplorer(kind: ExplorerKind, open: boolean): void;
+  /** Lesson-check scores; the CheckView reads and reports them. */
+  checks: Checks; onScore(id: string, s: Score): void;
 }
 
 /** Below 0.85 px per scene unit the smallest scene labels drop under about 9px; read at 1:1 instead. */
@@ -64,7 +67,7 @@ function LoadingFrame({ id, title, view, progress, courseOpen, onCloseCourse, ex
   if (narrow) {
     return <div className="page flow"><CourseDrawer open={courseOpen} onClose={onCloseCourse}>{sidebar}</CourseDrawer>{busy}</div>;
   }
-  const kind: ExplorerKind = view === "theory" ? "read" : "trace";
+  const kind: ExplorerKind = view === "trace" ? "trace" : "read";
   const open = explorer[kind];
   return (
     <div className={`page${open ? "" : " side-shut"}`}>
@@ -110,7 +113,9 @@ function LessonView({ lesson, stepParam, view, progress, onVisit, courseOpen, on
   /* The first-visit tip under the timeline goes once dismissed, or once the viewer reaches step 3 on their own. */
   const { showTip, dismissTip } = useTip(idx);
   const zoom = useMemo<Zoom>(() => ({ lens: LENS, whole, onCrop: setCropped }), [whole]);
-  const theory = view === "theory";
+  /* The theory and check tabs are reading pages: no steps, no progress, the code at rest. */
+  const check = view === "check";
+  const theory = view !== "trace";
 
   /* Saved progress counts steps of the default run only. A custom run keeps its own furthest step, keyed by its input. */
   const [custom, setCustom] = useState({ text: lesson.defaultText, max: 0 });
@@ -213,7 +218,7 @@ function LessonView({ lesson, stepParam, view, progress, onVisit, courseOpen, on
   const pageCls = `page${sideOpen ? "" : " side-shut"}`;
   const stepOf = `Step ${idx + 1} of ${steps.length}`;
   /* The tab names the lesson and step; a new lesson or tab moves focus to its heading. */
-  usePageTitle(theory ? `${lesson.title} · theory · Tracepoint` : `${lesson.title} · step ${idx + 1} of ${steps.length} · Tracepoint`);
+  usePageTitle(check ? `${lesson.title} · check · Tracepoint` : theory ? `${lesson.title} · theory · Tracepoint` : `${lesson.title} · step ${idx + 1} of ${steps.length} · Tracepoint`);
   const h1Ref = useRef<HTMLHeadingElement>(null);
   usePageFocus(h1Ref, `${lesson.id}/${view}`);
   /* One announcement per step: its number, title and text. Quiet while playing, so it does not queue up;
@@ -351,12 +356,16 @@ function LessonView({ lesson, stepParam, view, progress, onVisit, courseOpen, on
   const learn = <LearnList key="learn" items={lesson.learn.map(([t, test]) => [t, steps.slice(0, reached + 1).some(test)] as const)} />;
 
   if (theory) {
-    const body = <TheoryView lesson={lesson} search={query} key="body" />;
+    /* Placeholder body; Task 5 replaces it with the CheckView. */
+    const body = check
+      ? <div className="prose check" key="body"><h2>Check</h2><p>{lesson.title}</p></div>
+      : <TheoryView lesson={lesson} search={query} key="body" />;
+    const label = check ? "Lesson check" : "Lesson theory";
     if (narrow) {
       return (
         <div className="page flow">
           <CourseDrawer open={courseOpen} onClose={onCloseCourse}>{sidebar}</CourseDrawer>
-          <main className="flow-main guide" aria-label="Lesson theory">
+          <main className="flow-main guide" aria-label={label}>
             {head}
             <div className="gbody card">{body}</div>
             {code}
@@ -368,7 +377,7 @@ function LessonView({ lesson, stepParam, view, progress, onVisit, courseOpen, on
       <div className={pageCls}>
         {sideCol}
         <div className="center">
-          <main className="lesson card guide" aria-label="Lesson theory">{head}<div className="gbody">{body}</div></main>
+          <main className="lesson card guide" aria-label={label}>{head}<div className="gbody">{body}</div></main>
         </div>
         <aside className="right" aria-label="Code">{code}</aside>
       </div>

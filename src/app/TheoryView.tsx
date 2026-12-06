@@ -8,12 +8,13 @@ import { useInk } from "../theory/useInk";
 import { Part } from "./GuidePage";
 import Walkthrough from "./Walkthrough";
 
-/** The lesson's two views: the reading (theory) and the step-through (trace). Both keep the run's `?in=`. */
-export function LessonTabs({ id, view, search }: { id: string; view: "theory" | "trace"; search: string }) {
+/** The lesson's three views: the reading (theory), the step-through (trace) and the check. Both keep the run's `?in=`. */
+export function LessonTabs({ id, view, search }: { id: string; view: "theory" | "trace" | "check"; search: string }) {
   return (
     <nav className="lesson-tabs" aria-label="Lesson view">
       <Link to={`/${id}/learn${search}`} className={`tab${view === "theory" ? " on" : ""}`} aria-current={view === "theory" ? "page" : undefined}><Icon name="file" size={13} />theory</Link>
       <Link to={`/${id}/1${search}`} className={`tab${view === "trace" ? " on" : ""}`} aria-current={view === "trace" ? "page" : undefined}><Icon name="play" size={11} />trace</Link>
+      <Link to={`/${id}/check${search}`} className={`tab${view === "check" ? " on" : ""}`} aria-current={view === "check" ? "page" : undefined}><Icon name="check" size={12} />check</Link>
     </nav>
   );
 }
