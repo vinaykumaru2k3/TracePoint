@@ -26,6 +26,7 @@ const theory: LessonTheory = {
     "Use a list for most graphs. Real graphs are sparse: each node touches a few others, so lists stay small and walks stay short.",
     "Use a matrix when the graph is small or dense, and the main question is whether two given nodes are joined."
   ],
+  fit: false,
   avoidWhen: [
     "Avoid a matrix for a large sparse graph. A million nodes means a trillion cells, nearly all of them zero.",
     "Avoid a list when the algorithm keeps asking about one pair at a time, such as checking many candidate edges."

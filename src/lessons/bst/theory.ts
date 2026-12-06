@@ -16,8 +16,8 @@ const theory: LessonTheory = {
   shots: [2, 8, 9, 21, 27, 30],
   ops: [
     ["search, insert, delete", "O(h)", "Each one follows a single path from the root. h is the height of the tree."],
-    ["balanced tree", "O(log n)", "When the levels stay full, h is about log₂ n, so a million keys need about 20 steps."],
-    ["worst case", "O(n)", "Keys inserted in sorted order make a chain, and h grows to n."],
+    ["search, insert, delete when balanced", "O(log n)", "When the levels stay full, h is about log₂ n, so a million keys need about 20 steps."],
+    ["search, insert, delete at worst", "O(n)", "Keys inserted in sorted order make a chain, and h grows to n."],
     ["in-order traversal", "O(n)", "Visits every key once and gives them in sorted order."]
   ],
   useWhen: [

@@ -42,6 +42,9 @@ describe("skip link", () => {
     expect(at("/guide/trees")).not.toContain('class="skip"');
     expect(at("/stack/learn")).not.toContain('class="skip"');
   });
+  it("is absent on the check page, which has no step controls", () => {
+    expect(at("/stack/check")).not.toContain('class="skip"');
+  });
   it("has exactly one id=step-controls on the trace page", () => {
     expect(at("/stack/3").match(/id="step-controls"/g)).toHaveLength(1);
   });

@@ -3,7 +3,8 @@ import { LESSONS, LESSON_BY_ID } from "../lessons";
 import { run } from "../lessons/testkit";
 import { checkText } from "../theory/check";
 import { linkIds } from "../theory/index";
-import { struckSpans } from "../theory/inline";
+import { plain } from "../app/CheckView";
+import { leadSplit, struckSpans } from "../theory/inline";
 import { buildCheck, costHead, costHeads, LADDER, type CheckQ } from "./build";
 
 const links = linkIds();
@@ -35,7 +36,7 @@ describe.each(LESSONS.map((l) => [l.id, l] as const))("check %s", (_id, L) => {
   });
 
   it("orders kinds cost, bug, fit, cost, recall", () => {
-    expect(kinds(qs)).toMatch(/^cost( bug)? fit( cost)? recall$/);
+    expect(kinds(qs)).toMatch(L.theory.fit === false ? /^cost( bug)?( cost)? recall$/ : /^cost( bug)? fit( cost)? recall$/);
   });
 
   it("is deterministic", () => {
@@ -80,7 +81,9 @@ describe.each(LESSONS.map((l) => [l.id, l] as const))("check %s", (_id, L) => {
   });
 
   it("answers fit with A good fit exactly when the stem came from useWhen", () => {
-    const q = qs.find((x) => x.kind === "fit")!;
+    const q = qs.find((x) => x.kind === "fit");
+    if (L.theory.fit === false) { expect(q).toBeUndefined(); return; }
+    if (!q) throw new Error("no fit question");
     expect(q.options).toEqual(["A good fit", "A poor fit"]);
     const fromUse = L.theory.useWhen.includes(q.why);
     expect(fromUse || L.theory.avoidWhen.includes(q.why)).toBe(true);
@@ -114,6 +117,50 @@ describe("check across lessons", () => {
     for (const q of buildCheck(LESSON_BY_ID["kruskal-and-prim"])) {
       expect(q.options.includes("O(e log e)") && q.options.includes("O(e log n)"), q.q).toBe(false);
     }
+  });
+  it("asks cost stems that name one measured thing, with one defensible answer", () => {
+    const costs = (id: string) => buildCheck(LESSON_BY_ID[id]).filter((q) => q.kind === "cost").map((q) => [q.q, q.options[q.answer]]);
+    expect(costs("dijkstra")).toEqual([
+      ["Dijkstra, time, binary heap: what does it cost?", "O(e log n)"],
+      ["Dijkstra, space for distances: what does it cost?", "O(n)"],
+    ]);
+    expect(costs("kruskal-and-prim")).toEqual([
+      ["Kruskal and Prim, Kruskal: what does it cost?", "O(e log e)"],
+      ["Kruskal and Prim, Prim, binary heap: what does it cost?", "O(e log n)"],
+    ]);
+    expect(costs("bst")).toEqual([
+      ["Binary search tree, search, insert, delete when balanced: what does it cost?", "O(log n)"],
+      ["Binary search tree, search, insert, delete at worst: what does it cost?", "O(n)"],
+    ]);
+    /* The array-Dijkstra time and the balanced-tree space are not offered where they could be argued right. */
+    const opts = (id: string, stem: string) => buildCheck(LESSON_BY_ID[id]).find((q) => q.q.includes(stem))!.options;
+    expect(opts("dijkstra", "time, binary heap")).not.toContain("O(n²)");
+    expect(opts("kruskal-and-prim", "Kruskal:")).not.toContain("O(e log n)");
+  });
+  it("asks no fit question when the theory opts out, as representations does", () => {
+    expect(LESSON_BY_ID.representations.theory.fit).toBe(false);
+    expect(buildCheck(LESSON_BY_ID.representations).some((q) => q.kind === "fit")).toBe(false);
+    const base = LESSON_BY_ID.stack;
+    expect(buildCheck(base).some((q) => q.kind === "fit")).toBe(true);
+    expect(buildCheck({ ...base, theory: { ...base.theory, fit: false } }).some((q) => q.kind === "fit")).toBe(false);
+  });
+  it("names the right knapsack cell before the struck wrong one when read as plain text", () => {
+    const q = buildCheck(LESSON_BY_ID.knapsack).find((x) => x.kind === "bug")!;
+    const why = plain(q.why);
+    expect(why.indexOf("dp[i-1][w - weight]")).toBeGreaterThanOrEqual(0);
+    expect(why.indexOf("dp[i-1][w - weight]")).toBeLessThan(why.indexOf("dp[i][w - weight]"));
+    expect(why).toContain("not dp[i][w - weight]");
+  });
+  it("frames every struck span as the mistake, so the why still reads right with the strike stripped", () => {
+    /* A struck span sits in the pitfall's headline (which names the mistake) or right after "not" / "instead of". */
+    const off: string[] = [];
+    for (const l of LESSONS) for (const p of l.theory.pitfalls) {
+      const rest = leadSplit(p)[1];
+      for (const w of struckSpans(rest)) {
+        if (!rest.includes(`not ~~${w}~~`) && !rest.includes(`instead of ~~${w}~~`)) off.push(`${l.id}: ${p}`);
+      }
+    }
+    expect(off).toEqual([]);
   });
   it("lists every cost a text names", () => {
     expect(costHeads("O(1) average, `O(n)` worst. Rebuild is O(n · 2^n).")).toEqual(["O(1)", "O(n)", "O(n·2ⁿ)"]);

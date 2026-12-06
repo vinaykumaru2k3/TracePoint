@@ -38,7 +38,7 @@ const theory: LessonTheory = {
   ],
   pitfalls: [
     "Reading dp[i-1][w - weight] when the weight is more than w. The index goes below 0. Check that the item fits first.",
-    "Reusing an item. Always read from the row above, ~~dp[i][w - weight]~~. Reading the same row would let an item be taken again, which is a different problem.",
+    "Reusing an item. Read the row above, dp[i-1][w - weight], not ~~dp[i][w - weight]~~. Reading the same row would let an item be taken again, which is a different problem.",
     "Forgetting the copy. When the item is not taken, dp[i][w] still needs the value from dp[i-1][w], or the cell stays 0.",
     "Returning a corner other than the last. The answer is dp[n][cap], the full bag and every item considered."
   ],

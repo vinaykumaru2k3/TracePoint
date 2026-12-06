@@ -32,6 +32,9 @@ export interface LessonTheory {
   ops?: [op: Inline, cost: Inline, note: Inline, wrong?: Inline[]][];
   useWhen: Inline[];
   avoidWhen: Inline[];
+  /** False when useWhen/avoidWhen compare options inside the lesson rather than say when the lesson itself fits,
+   *  so "Is <lesson> a good fit here?" would not read sensibly. The lesson check then asks no fit question. */
+  fit?: false;
   example: Inline[];
   pitfalls: Inline[];
   /** Optional spot-the-bug question for the lesson check. */

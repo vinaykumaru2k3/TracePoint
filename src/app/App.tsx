@@ -25,7 +25,7 @@ const NO_CHECKS: Checks = {};
 export function SkipLink() {
   const { pathname } = useLocation();
   const parts = pathname.split("/").filter(Boolean);
-  if (!parts.length || parts[0] === "guide" || parts[1] === "learn") return null;
+  if (!parts.length || parts[0] === "guide" || parts[1] === "learn" || parts[1] === "check") return null;
   const go = (e: MouseEvent<HTMLAnchorElement>) => {
     e.preventDefault();
     /* The desktop Back/Next is hidden on a phone, where the step bar stands in. */

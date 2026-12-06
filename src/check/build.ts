@@ -103,6 +103,7 @@ function bugQ(lesson: AnyLesson): Q | null {
 
 function fitQ(lesson: AnyLesson): Q | null {
   const t = lesson.theory;
+  if (t.fit === false) return null;
   const pool: [Inline, string][] = [...t.useWhen.map((s): [Inline, string] => [s, GOOD]), ...t.avoidWhen.map((s): [Inline, string] => [s, POOR])];
   if (!pool.length) return null;
   const [item, truth] = pool[seed(lesson.id + "fit") % pool.length];
