@@ -46,6 +46,8 @@ export function pickSorted(q: string, truth: string, pool: string[], why: string
     if (opts.length === 4) break;
     if (!opts.includes(v)) opts.push(v);
   }
-  // Code-point order, so the slots are the same in every locale.
-  return makeAsk(q, opts.sort((a, b) => (a < b ? -1 : a > b ? 1 : 0)), truth, why);
+  return makeAsk(q, opts.sort(byCodePoint), truth, why);
 }
+
+/** Code-point order for option text, so the slots are the same in every locale. */
+export const byCodePoint = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);

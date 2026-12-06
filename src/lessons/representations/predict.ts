@@ -13,8 +13,10 @@ export function predictRepresentations(steps: Step<RepState>[], i: number): Ask 
       const name = (id: number) => String(next.state.nodes.find((n) => n.id === id)?.v ?? "");
       const u = name(e.from), v = name(e.to);
       const before = cur.state.lists[v] ?? [];
+      /* A node the list could wrongly gain: never v itself, never u, never one already there. */
+      const w = next.state.nodes.map((n) => String(n.v)).find((y) => y !== u && y !== v && !before.includes(y));
       return pickSorted(`The edge ${u}-${v} is added. What is ${v}'s list after it?`, list(next.state.lists[v] ?? []),
-        [list(before), list([u, ...before]), list([...before, v])],
+        [list(before), list([u, ...before]), ...(w === undefined ? [] : [list([...before, w]), list([...before, u, w])])],
         `The edge goes both ways, so ${u} is appended to ${v}'s list too.`);
     }
     const hub = /^neighbours\((\w)\)$/.exec(next.op ?? "")?.[1];
@@ -22,6 +24,7 @@ export function predictRepresentations(steps: Step<RepState>[], i: number): Ask 
     if (next.kind !== "check" || hub === undefined || x === undefined) return null;
     const entries = next.state.lists[hub] ?? [];
     const k = entries.indexOf(x);
+    if (k < 0) return null;
     return pickSorted(`neighbours(${hub}) reads entry ${k} of ${hub}'s list. Which node is it?`, x,
       [...entries, ...next.state.nodes.map((n) => String(n.v)).filter((y) => y !== hub)],
       `${hub}'s list holds ${list(entries)}, and entry ${k} is ${x}.`);

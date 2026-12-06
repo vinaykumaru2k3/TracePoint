@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { predictAt } from "../engine/ask";
 import type { Ask, Step } from "../engine/types";
-import { leftRight, pickValue, spaced, yesNo } from "./askkit";
+import { byCodePoint, leftRight, pickValue, spaced, yesNo } from "./askkit";
 import { placed, type SortState } from "./sortkit";
 import { run } from "./testkit";
 import bubble from "./bubble-sort";
@@ -396,6 +396,31 @@ describe("graphkit predict helpers", () => {
           expect(a).toBe(`[${next.state.lists[v].join(", ")}]`);
           expect(next.state.lists[v][next.state.lists[v].length - 1]).toBe(u);
         } else expect(a).toBe(flagged(next.state, "next"));
+      }
+    }
+  });
+
+  it("representations never offers a list that holds its own node, and keeps the truth off a fixed slot", () => {
+    for (const text of [...allTexts(representations), "A-B", "A-B, A-C"]) {
+      for (const { i, ask, steps } of asks<RepState>(representations, text)) {
+        const next = steps[i + 1];
+        if (next.kind !== "add") continue;
+        const [, , v] = /^addEdge\((\w),(\w)\)$/.exec(next.op!)!;
+        for (const o of ask.options) expect(o.slice(1, -1).split(", "), `${text} ${i}: ${o}`).not.toContain(v);
+      }
+    }
+    // A-B on an empty list: the truth [A] is not the first slot once a two-entry distractor sorts ahead of it.
+    const first = asks<RepState>(representations, "A-B, A-C").find(({ i, steps }) => steps[i + 1].kind === "add")!;
+    expect(first.ask.options[0]).not.toBe(picked(first.ask));
+  });
+
+  it("union-find sorts its two links by code point, like pickSorted", () => {
+    expect(["Hang a under B", "Hang B under a"].sort(byCodePoint)).toEqual(["Hang B under a", "Hang a under B"]);
+    for (const text of allTexts(unionFind)) {
+      for (const { ask } of asks<UfState>(unionFind, text)) {
+        if (ask.options.length !== 3) continue;
+        const links = ask.options.slice(0, 2);
+        expect(links, text).toEqual([...links].sort(byCodePoint));
       }
     }
   });

@@ -17,7 +17,7 @@ export function predictLcs(steps: Step<LcsState>[], i: number): Ask | null {
       return {
         q: `Letters ${x} and ${y}. What goes in dp[${r}][${c}]?`,
         pool: [diag + 1, Math.max(up, left), diag, Math.min(up, left), Math.max(up, left) + 1],
-        why: same ? `${x} = ${y}, so the diagonal ${diag} plus 1.` : `${x} ≠ ${y}, so the larger of up ${up} and left ${left}.`
+        why: same ? `${x} = ${y}, so the cell takes the diagonal ${diag} plus 1.` : `${x} ≠ ${y}, so the cell takes the larger of up ${up} and left ${left}.`
       };
     });
   });

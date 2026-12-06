@@ -1,6 +1,6 @@
 import type { Ask, Step } from "../../engine/types";
 import { makeAsk } from "../../engine/ask";
-import { spaced, yesNo } from "../askkit";
+import { byCodePoint, spaced, yesNo } from "../askkit";
 import { rootIn } from "../graphkit";
 import type { UfState } from "./generate";
 
@@ -22,7 +22,7 @@ export function predictUf(steps: Step<UfState>[], i: number): Ask | null {
     const hang = (x: string, y: string) => `Hang ${x} under ${y}`;
     const truth = moved === undefined ? JOINED : hang(moved, next.state.parent[moved]);
     const links = ra === rb ? [`Hang ${a}'s root under ${b}'s`, `Hang ${b}'s root under ${a}'s`] : [hang(ra, rb), hang(rb, ra)];
-    const options = [...links.sort((x, y) => x.localeCompare(y)), JOINED];
+    const options = [...links.sort(byCodePoint), JOINED];
     const sa = cur.state.size[ra], sb = cur.state.size[rb];
     const nodes = (n: number) => `${n} node${n === 1 ? "" : "s"}`;
     const why = moved === undefined ? `Both finds end at ${ra}, so ${a} and ${b} already share a group.`
