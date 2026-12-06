@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { predictAt } from "../engine/ask";
 import type { Ask, Lesson, Step } from "../engine/types";
 import { PREDICT_KEY, PREDICT_OFFERED_KEY, useStoredFlag } from "../hooks/useStoredFlag";
@@ -28,6 +28,8 @@ export function usePredict<S>(lesson: Pick<Lesson<unknown, S>, "predict">, steps
   // Answers belong to one run: they carry the run key and read as empty once it changes.
   const [stored, setStored] = useState<Answers>(() => ({ key: runKey, map: new Map() }));
   const answers = stored.key === runKey ? stored.map : EMPTY;
+  // Drop the old run's answers for good, so returning to an earlier key (Back/Forward) does not revive them.
+  useEffect(() => { if (stored.key !== runKey) setStored({ key: runKey, map: new Map() }); }, [stored.key, runKey]);
 
   const cache = useMemo(() => new Map<number, Ask | null>(), [lesson, steps]);
   const askAt = useCallback((i: number): Ask | null => {
@@ -47,9 +49,14 @@ export function usePredict<S>(lesson: Pick<Lesson<unknown, S>, "predict">, steps
   }, [runKey]);
   const hidden = useCallback((j: number, idx: number) => open(idx) !== null && j > idx, [open]);
 
+  const onRef = useRef(on);
+  onRef.current = on;
+  const toggle = useCallback(() => setOn(!onRef.current), [setOn]);
+  const markOffered = useCallback(() => setOffered(true), [setOffered]);
+
   return {
-    on, setOn, toggle: () => setOn(!on),
-    offered, markOffered: () => setOffered(true),
+    on, setOn, toggle,
+    offered, markOffered,
     askAt, open, picked, answer, hidden,
   };
 }

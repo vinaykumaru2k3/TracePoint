@@ -71,6 +71,24 @@ describe("usePredict", () => {
     expect(h.out().open(1)).toEqual(ASK);
   });
 
+  it("does not revive answers when the key goes a, b, a", () => {
+    const h = setup("a");
+    h.out().setOn(true);
+    h.out().answer(1, 2);
+    h.update(() => usePredict(lesson, steps, "b"));
+    h.update(() => usePredict(lesson, steps, "a"));
+    expect(h.out().picked(1)).toBeUndefined();
+    expect(h.out().open(1)).toEqual(ASK);
+  });
+
+  it("asks the lesson once per step and caches it", () => {
+    const predict = vi.fn(() => ASK);
+    const h = mount(() => usePredict({ predict }, steps, "run"));
+    h.out().setOn(true);
+    h.out().askAt(1); h.out().askAt(1); h.out().open(1);
+    expect(predict).toHaveBeenCalledTimes(1);
+  });
+
   it("toggle writes tracepoint-predict", () => {
     const h = setup();
     h.out().toggle();
