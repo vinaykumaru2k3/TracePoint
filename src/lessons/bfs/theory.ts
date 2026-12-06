@@ -37,7 +37,8 @@ const theory: LessonTheory = {
     "Marking a node seen ~~when it leaves the queue~~. It can then be added many times. Mark it when you add it.",
     "Using a stack instead of a queue. The order turns depth-first, and the distances stop being shortest.",
     "Forgetting nodes the start cannot reach. They keep distance ∞, so check for it before using a distance."
-  ]
+  ],
+  bug: { ask: "In BFS, when should a node be marked seen so it joins the queue only once?", right: "when it joins the queue", wrong: "when it leaves the queue" }
 };
 
 export default theory;

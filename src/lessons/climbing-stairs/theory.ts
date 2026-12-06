@@ -37,7 +37,8 @@ const theory: LessonTheory = {
     "Forgetting a base case. If ways[1] is left empty, ways[2] reads a cell that holds nothing useful, and every later cell is wrong.",
     "Starting the loop at ~~i = 1~~. The base cells are already set, and ways[-1] does not exist.",
     "Reading the answer from the wrong cell. For n stairs the table has n + 1 cells, and the answer sits in ways[n]."
-  ]
+  ],
+  bug: { ask: "`ways[0]` and `ways[1]` are already set. Where does the fill loop start?", right: "i = 2", wrong: "i = 1" }
 };
 
 export default theory;

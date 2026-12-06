@@ -39,7 +39,8 @@ const theory: LessonTheory = {
     "Deleting a two-child node by ~~moving one of its subtrees up~~. The other subtree has nowhere to go. Copy the successor in instead.",
     "Inserting sorted keys into a plain BST. Every key goes right, the tree becomes a list, and each operation costs O(n).",
     "Forgetting to decide on duplicates. Pick one rule, such as ignoring them or always sending them right, and use it everywhere."
-  ]
+  ],
+  bug: { ask: "How does this lesson's BST delete a node that has two children?", right: "copying the successor in", wrong: "moving one of its subtrees up" }
 };
 
 export default theory;

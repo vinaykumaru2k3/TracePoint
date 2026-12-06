@@ -40,7 +40,8 @@ const theory: LessonTheory = {
     "Using the biggest sentinel, ~~Integer.MAX_VALUE~~. Adding 1 to it overflows in Java and C++. Use amount + 1 as the stand-in.",
     "Reading dp[a - c] when c is larger than a. Check c <= a first, so the index never goes below 0.",
     "Treating dp[amount] as the answer without checking it. If it still holds ∞, the right result is -1."
-  ]
+  ],
+  bug: { ask: "In Java, coin change marks unreachable amounts with a sentinel and adds 1 to it. Which sentinel is safe?", right: "amount + 1", wrong: "Integer.MAX_VALUE" }
 };
 
 export default theory;

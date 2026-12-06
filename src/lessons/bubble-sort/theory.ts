@@ -37,7 +37,8 @@ const theory: LessonTheory = {
     "Forgetting the swapped flag. Without it, sorted input still takes O(n²) comparisons.",
     "Comparing with ~~`>=`~~ instead of `>`. Equal neighbours then swap, and the sort is no longer stable.",
     "Letting each pass run to the end. The last cells are already final, so the inner loop should stop at `n - 1 - i`."
-  ]
+  ],
+  bug: { ask: "Ascending bubble sort swaps when `a[j] OP a[j + 1]` holds. Which `OP` keeps the sort stable?", right: "`>`", wrong: "`>=`" }
 };
 
 export default theory;

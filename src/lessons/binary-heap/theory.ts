@@ -39,7 +39,8 @@ const theory: LessonTheory = {
     "Swapping with the ~~larger child~~ during a min-heap sift-down. The smaller child must move up, or it ends up below a larger parent.",
     "Removing the root by shifting every item left. That costs O(n) and breaks the parent and child positions. Move the last item up instead.",
     "Popping an empty heap. Check the size first, or handle the empty result."
-  ]
+  ],
+  bug: { ask: "During a min-heap sift-down, which child does the parent swap with?", right: "smaller child", wrong: "larger child" }
 };
 
 export default theory;

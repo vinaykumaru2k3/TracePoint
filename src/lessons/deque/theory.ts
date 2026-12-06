@@ -38,7 +38,8 @@ const theory: LessonTheory = {
     "Computing `head - 1` without wrapping. In many languages `-1 % 6` is -1, not 5, so add `cap` before taking the remainder.",
     "Popping from an empty deque. Check `size` first.",
     "Mixing up the ends. The back is `(head + size - 1) % cap`, not ~~`size - 1`~~."
-  ]
+  ],
+  bug: { ask: "A circular deque holds `size` items from slot `head` in `cap` slots. Which slot holds the back item?", right: "`(head + size - 1) % cap`", wrong: "`size - 1`" }
 };
 
 export default theory;

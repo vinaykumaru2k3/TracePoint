@@ -41,7 +41,8 @@ const theory: LessonTheory = {
     "Reading ~~a[i]~~ for the letter of row i. Row i is the first i letters, so its last letter is a[i-1].",
     "Forgetting the 1 when the letters differ. Replace, delete and insert each cost one edit, so the cell is 1 plus the smallest neighbour.",
     "Counting a kept letter as an edit. When the letters match, the cell copies the diagonal and adds nothing."
-  ]
+  ],
+  bug: { ask: "Row i of the table covers the first i letters of word a. Which is the last of them?", right: "a[i-1]", wrong: "a[i]" }
 };
 
 export default theory;

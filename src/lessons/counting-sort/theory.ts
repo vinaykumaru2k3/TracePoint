@@ -36,7 +36,8 @@ const theory: LessonTheory = {
     "Using it on negative numbers as written. `count[-1]` is not a valid slot, so shift every value by the smallest one first.",
     "Sizing `count` as ~~`max`~~ instead of `max + 1`. The slot for the largest value is then missing.",
     "Choosing it for a wide range of values. The count array then costs far more memory and time than the values themselves."
-  ]
+  ],
+  bug: { ask: "Values run from 0 to `max`. What size must the `count` array be?", right: "`max + 1`", wrong: "`max`" }
 };
 
 export default theory;

@@ -37,7 +37,8 @@ const theory: LessonTheory = {
     "Settling a node ~~when it is first pushed~~. A cheaper route may still arrive. A node is final only when it is popped.",
     "Forgetting to skip out-of-date entries. The algorithm then relaxes from a wrong distance and wastes work.",
     "Using it with negative weights. It does not fail loudly, it returns wrong distances."
-  ]
+  ],
+  bug: { ask: "In Dijkstra's algorithm with a min-heap, when is a node's distance final?", right: "when it is popped", wrong: "when it is first pushed" }
 };
 
 export default theory;
