@@ -2,6 +2,7 @@ import { defineLesson, type MemoryView } from "../../engine/types";
 import { parseNums, type NumsInput } from "../parseOps";
 import Scene from "./Scene";
 import { generateSubsets, type SubsetsState } from "./generate";
+import { predictSubsets } from "./predict";
 import java from "./code/Main.java?raw";
 import python from "./code/main.py?raw";
 import cpp from "./code/main.cpp?raw";
@@ -28,6 +29,7 @@ export default defineLesson<NumsInput, SubsetsState>({
     return r;
   },
   generate: generateSubsets,
+  predict: predictSubsets,
 
   Scene,
   legend: [{ cls: "s-active", label: "taken" }, { cls: "s-compare", label: "skipped" }, { cls: "s-found", label: "recorded subset" }],

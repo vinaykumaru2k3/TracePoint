@@ -86,6 +86,12 @@ import type { QueueState } from "./queue/generate";
 import type { DequeState } from "./deque/generate";
 import type { ChainState } from "./hash-table-chaining/generate";
 import type { OaState } from "./open-addressing/generate";
+import callStack from "./call-stack";
+import backtracking from "./backtracking";
+import nQueens from "./n-queens";
+import type { CallStackState } from "./call-stack/generate";
+import type { SubsetsState } from "./backtracking/generate";
+import type { QueensState } from "./n-queens/generate";
 
 type AnyL = Parameters<typeof run>[0];
 
@@ -777,6 +783,58 @@ describe("list, stack, queue and hash lesson predict helpers", () => {
       [sll, "addlast 1"], [sll, "delete 1"], [dll, "addfirst 1"], [dll, "removelast"], [stack, "push 1"], [stack, "pop"],
       [queue, "offer 1"], [queue, "poll"], [deque, "pushfront 1"], [deque, "popback"], [chaining, "add 1"], [openAddressing, "add 1"]
     ] as const) {
+      expect(() => asks(lesson, text), `${lesson.id} ${text}`).not.toThrow();
+    }
+  });
+});
+
+describe("recursion lesson predict helpers", () => {
+  const fact = (k: number): number => (k <= 1 ? 1 : k * fact(k - 1));
+
+  it("the call stack answers with k! as each frame returns", () => {
+    for (const text of allTexts(callStack)) {
+      for (const { i, ask, steps } of asks<CallStackState>(callStack, text)) {
+        const frames = steps[i + 1].state.frames, k = frames[frames.length - 1].k;
+        expect(Number(picked(ask)), `${text} ${i}`).toBe(fact(k));
+        expect(picked(ask), `${text} ${i}`).toBe(steps[i + 1].ret);
+      }
+    }
+    expect(asks<CallStackState>(callStack, "4").map(({ ask }) => picked(ask))).toEqual(["1", "24"]);
+  });
+
+  it("backtracking names the move the path takes next", () => {
+    for (const text of allTexts(backtracking)) {
+      const all = asks<SubsetsState>(backtracking, text);
+      expect(all.length, text).toBeGreaterThan(0);
+      for (const { i, ask, steps } of all) {
+        const cur = steps[i].state, next = steps[i + 1].state, a = picked(ask);
+        if (a === "Take an item") expect(next.path, `${text} ${i}`).toEqual([...cur.path, cur.items[next.depth]]);
+        else if (a === "Undo the last take") expect(next.path, `${text} ${i}`).toEqual(cur.path.slice(0, -1));
+        else if (a === "Record the path") expect(next.found[next.found.length - 1], `${text} ${i}`).toEqual(cur.path);
+        else {
+          expect(a, `${text} ${i}`).toBe("Skip an item");
+          expect(next.path, `${text} ${i}`).toEqual(cur.path);
+          expect(next.found.length, `${text} ${i}`).toBe(cur.found.length);
+        }
+      }
+    }
+  });
+
+  it("n-queens answers Yes exactly when no placed queen shares the column or a diagonal", () => {
+    for (const text of allTexts(nQueens)) {
+      const all = asks<QueensState>(nQueens, text);
+      expect(all.length, text).toBeGreaterThan(0);
+      for (const { i, ask, steps } of all) {
+        const { row, col, attacker } = steps[i + 1].state, placed = steps[i].state.cols.slice(0, row);
+        const safe = placed.every((c, r) => c !== col && Math.abs(c - col!) !== row - r);
+        expect(picked(ask) === "Yes", `${text} ${i}`).toBe(safe);
+        expect(attacker === null, `${text} ${i}`).toBe(safe);
+      }
+    }
+  });
+
+  it("every recursion lesson survives its smallest inputs", () => {
+    for (const [lesson, text] of [[callStack, "0"], [callStack, "1"], [backtracking, "5"], [nQueens, "2"], [nQueens, "3"]] as const) {
       expect(() => asks(lesson, text), `${lesson.id} ${text}`).not.toThrow();
     }
   });
