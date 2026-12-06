@@ -2,6 +2,7 @@ import { defineLesson, toneOf, type MemoryView } from "../../engine/types";
 import { parseNums, type NumsInput } from "../parseOps";
 import Scene from "./Scene";
 import { FS_MAX, generateFs, type FsState } from "./generate";
+import { predictFastSlow } from "./predict";
 import java from "./code/Main.java?raw";
 import python from "./code/main.py?raw";
 import cpp from "./code/main.cpp?raw";
@@ -30,6 +31,7 @@ export default defineLesson<NumsInput, FsState>({
     return r;
   },
   generate: generateFs,
+  predict: predictFastSlow,
 
   Scene,
   legend: [{ cls: "s-visited", label: "slow moved" }, { cls: "s-compare", label: "fast moved" }, { cls: "s-found", label: "they met" }],

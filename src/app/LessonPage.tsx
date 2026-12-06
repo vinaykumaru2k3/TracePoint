@@ -19,6 +19,8 @@ import CodeCard from "./CodeCard";
 import { LearnList, MemoryStrip, describeMemory, resultLabel, shownMetrics } from "./LessonParts";
 import RunForm from "./RunForm";
 import Scrubber from "./Scrubber";
+import { PredictAsk, PredictOffer, PredictResult, predictActions, resultText } from "./Predict";
+import { usePredict } from "./usePredict";
 import { runMax, useLessonRun } from "./useLessonRun";
 import CourseDrawer, { NARROW } from "./CourseDrawer";
 
@@ -86,7 +88,10 @@ function LessonView({ lesson, stepParam, view, progress, onVisit, courseOpen, on
   const wanted = Number.parseInt(stepParam ?? "1", 10);
   const idx = Math.max(0, Math.min(last, Number.isFinite(wanted) ? wanted - 1 : 0));
   const setIdx = useCallback((i: number) => navigate(`/${lesson.id}/${i + 1}${query}`, { replace: true }), [navigate, lesson.id, query]);
-  const player = usePlayer(last, idx, setIdx, view === "trace");
+  /* Predict: while a question is open at this step, every later step stays hidden, the timeline included,
+     and autoplay holds there rather than skipping it. */
+  const predict = usePredict(lesson, steps, text);
+  const player = usePlayer(last, idx, setIdx, view === "trace", predict.open(idx) !== null);
   /* The camera reads big drawings up close; the viewer can ask for the whole drawing instead. */
   const [whole, setWhole] = useStoredFlag(WHOLE_KEY, false);
   const [cropped, setCropped] = useState(false);
@@ -105,11 +110,6 @@ function LessonView({ lesson, stepParam, view, progress, onVisit, courseOpen, on
   /* The first-visit tip under the timeline goes once dismissed, or once the viewer reaches step 3 on their own. */
   const { showTip, dismissTip } = useTip(idx);
   const zoom = useMemo<Zoom>(() => ({ lens: LENS, whole, onCrop: setCropped }), [whole]);
-  useKeyboard({
-    prev: player.back, next: () => player.jump(idx + 1), first: () => player.jump(0), last: () => player.jump(last),
-    toggle: player.toggle, reset: player.reset, whole: () => { if (cropped || whole) toggleWhole(); },
-    onStep: () => { if (!keysSeen) setKeysSeen(true); }
-  }, view === "trace");
   const theory = view === "theory";
 
   /* Saved progress counts steps of the default run only. A custom run keeps its own furthest step, keyed by its input. */
@@ -138,7 +138,64 @@ function LessonView({ lesson, stepParam, view, progress, onVisit, courseOpen, on
   /* The Next pulse only invites the first press; it stops once the learner moves or plays. */
   const cue = idx === 0 && !player.playing;
   const railName = (i: number) => stepName(steps, i, runOp);
-  const stepTitle = useCallback((i: number) => steps[i].title, [steps]);
+
+  const ask = theory ? null : predict.open(idx);
+  const answered = ask || theory ? undefined : predict.picked(idx);
+  const doneAsk = answered ? predict.askAt(idx) : null;
+  /* The step an answer revealed opens with its result; Show me (a null pick) has none. */
+  const prevAsk = idx > 0 && !theory ? predict.askAt(idx - 1) : null;
+  const prevPick = prevAsk ? predict.picked(idx - 1)?.pick ?? null : null;
+  const verdict = prevAsk && prevPick !== null ? resultText(prevAsk, prevPick) : "";
+  /* After an answer focus goes to the revealed step's heading; a question that opens takes focus otherwise. */
+  const revealed = useRef(false);
+  const acts = predictActions(predict, idx, (i) => { revealed.current = true; player.jump(i); });
+  /* Keys share the click path: while a question is open, → and Enter are Show me and 1 to 4 pick an option. */
+  useKeyboard({
+    prev: player.back, next: ask ? acts.skip : () => player.jump(idx + 1), first: () => player.jump(0), last: () => player.jump(last),
+    toggle: player.toggle, reset: player.reset, whole: () => { if (cropped || whole) toggleWhole(); },
+    onStep: () => { if (!keysSeen) setKeysSeen(true); },
+    predict: lesson.predict ? predict.toggle : undefined,
+    pick: ask ? (n) => { if (n < ask.options.length) acts.pick(n); } : undefined,
+    enter: ask ? acts.skip : undefined,
+  }, view === "trace");
+  const offer = !theory && !!lesson.predict && !predict.on && !predict.offered && idx >= 3;
+  /* Shown once is offered: it stays for this visit and does not come back on the next. */
+  const { offerShown } = predict;
+  useEffect(() => { if (offer) offerShown(); }, [offer, offerShown]);
+  /* The offer leaves once answered; unless a question opens in its place, focus goes to the step's Next button. */
+  const offerDone = useRef(false);
+  const afterOffer = (act: () => void) => () => { offerDone.current = true; act(); };
+  useEffect(() => {
+    if (offer || !offerDone.current) return;
+    offerDone.current = false;
+    if (document.getElementById("ask-q")) return;
+    document.querySelector<HTMLElement>(phone ? "[data-step-controls] .btn.primary" : "#step-controls .btn.primary")?.focus();
+  }, [offer, phone]);
+  const h2Ref = useRef<HTMLHeadingElement>(null);
+  const asking = ask !== null;
+  /* Focus moves only when the step or the open question changes, never on the first render (StrictMode's second effect run included). */
+  const focusedFor = useRef({ idx, asking });
+  useEffect(() => {
+    const was = focusedFor.current;
+    if (was.idx === idx && was.asking === asking) return;
+    focusedFor.current = { idx, asking };
+    if (revealed.current) { revealed.current = false; h2Ref.current?.focus(); return; }
+    /* Scrubbing by keyboard keeps focus on the slider. */
+    if (asking && document.activeElement?.getAttribute("role") !== "slider") document.getElementById("ask-q")?.focus();
+  }, [idx, asking]);
+  /* On a phone an open question must sit above the fixed step bar. The watch note steps aside (CSS); when the step's
+     sentence is long that is not enough, so the page scrolls just far enough to clear the bar, the drawing kept in view. */
+  useEffect(() => {
+    if (!phone || !asking) return;
+    const q = document.getElementById("ask-q"), bar = document.querySelector(".stepbar");
+    if (!q || !bar) return;
+    const over = q.getBoundingClientRect().bottom + 8 - bar.getBoundingClientRect().top;
+    if (over > 0) window.scrollBy({ top: over });
+  }, [phone, asking, idx]);
+  const hiddenStep = predict.hidden;
+  const scrubName = useCallback((i: number) => (hiddenStep(i, idx) ? "?" : stepName(steps, i, runOp)), [hiddenStep, idx, steps, runOp]);
+  const scrubHidden = useCallback((i: number) => hiddenStep(i, idx), [hiddenStep, idx]);
+  const stepTitle = useCallback((i: number) => (hiddenStep(i, idx) ? "Hidden until you answer" : steps[i].title), [hiddenStep, idx, steps]);
 
   const run = (raw: string) => {
     player.stop();
@@ -161,7 +218,7 @@ function LessonView({ lesson, stepParam, view, progress, onVisit, courseOpen, on
   usePageFocus(h1Ref, `${lesson.id}/${view}`);
   /* One announcement per step: its number, title and text. Quiet while playing, so it does not queue up;
      pausing announces the step it landed on. */
-  const said = player.playing ? "" : `${stepOf}. ${step.title}. ${step.text}`;
+  const said = player.playing ? "" : `${verdict ? `${verdict}${verdict.endsWith(".") ? "" : "."} ` : ""}${stepOf}. ${step.title}. ${step.text}`;
   const sceneState = describeMemory(lesson.memory(step));
 
   const playLabel = player.playing ? "Pause" : idx === last ? "Replay" : "Play";
@@ -202,11 +259,12 @@ function LessonView({ lesson, stepParam, view, progress, onVisit, courseOpen, on
             <button className="btn sm zoom" type="button" onClick={onWhole} disabled={!cropped && !whole} aria-pressed={whole} title="Fit the whole drawing on the stage, or read it up close (F)">
               <Icon name={whole ? "focus" : "expand"} size={12} />Show all
             </button>
-            <button className="btn sm" type="button" onClick={player.reset} disabled={idx === 0}>Reset</button>
+            {lesson.predict && <button className="btn sm predict-tgl" type="button" onClick={predict.toggle} aria-pressed={predict.on} aria-label="Predict" title="Guess each move before it is shown"><Icon name="guess" size={12} /><span className="lbl">Predict</span></button>}
+            <button className="btn sm reset" type="button" onClick={player.reset} disabled={idx === 0} aria-label="Reset"><Icon name="replay" size={12} /><span className="lbl">Reset</span></button>
             <button className="btn sm speed" ref={speedRef} type="button" onClick={player.cycleSpeed} aria-label={`Playback speed ${player.speed}×`}>Speed {player.speed}×</button>
-            <button className="btn play" type="button" onClick={player.toggle}>
+            <button className="btn play" type="button" onClick={player.toggle} aria-label={playLabel}>
               <Icon name={player.playing ? "pause" : idx === last ? "replay" : "play"} size={12} />
-              {playLabel}
+              <span className="lbl">{playLabel}</span>
               {player.playing && <span className="tick" key={idx} style={{ animationDuration: `${player.ms}ms` }} aria-hidden="true" />}
             </button>
           </div>
@@ -247,7 +305,7 @@ function LessonView({ lesson, stepParam, view, progress, onVisit, courseOpen, on
 
   const rail = (
     <Fragment key="rail">
-      <Scrubber steps={steps} idx={idx} reached={reached} name={railName} title={stepTitle} onJump={player.jump} />
+      <Scrubber steps={steps} idx={idx} reached={reached} name={scrubName} title={stepTitle} hidden={scrubHidden} onJump={player.jump} />
       {showTip && (
         <div className="tip">
           <p>
@@ -266,19 +324,23 @@ function LessonView({ lesson, stepParam, view, progress, onVisit, courseOpen, on
   const memory = <MemoryStrip key="mem" lesson={lesson} step={step} />;
 
   const explain = (
-    <section className="card explain" aria-label="Explanation" key="explain">
+    <section className={`card explain${ask ? " asking" : ""}`} aria-label="Explanation" key="explain">
       <div className="pane-title" aria-hidden="true">TRACE</div>
+      {prevAsk && prevPick !== null && <PredictResult ask={prevAsk} pick={prevPick} line />}
       <div className="head"><span className="stephead"><b>#{nn(idx)}</b>{" "}{railName(idx)}</span><KindChip kind={step.kind} /></div>
-      <h2>{step.title}</h2>
+      <h2 ref={h2Ref} tabIndex={-1}>{step.title}</h2>
       <p className="say">{step.text}</p>
       <p className="sr" aria-live="polite" aria-atomic="true">{said}</p>
       <div className="idea"><small>watch</small><div>{step.idea}</div></div>
+      {ask ? <PredictAsk ask={ask} onPick={acts.pick} onSkip={acts.skip} />
+        : doneAsk && answered && <PredictResult ask={doneAsk} pick={answered.pick} />}
       <div className="nav" id="step-controls">
         <button className="btn" type="button" onClick={player.back} disabled={idx === 0}><Icon name="left" />Back</button>
-        <button className={`btn primary${cue ? " cue" : ""}`} type="button" onClick={player.next}><span>{idx >= last ? "Start over" : `Next: ${railName(idx + 1)}`}</span><Icon name={idx >= last ? "replay" : "right"} /></button>
+        <button className={`btn primary${cue ? " cue" : ""}`} type="button" onClick={ask ? acts.skip : player.next}><span>{ask ? "Show me" : idx >= last ? "Start over" : `Next: ${railName(idx + 1)}`}</span><Icon name={idx >= last ? "replay" : "right"} /></button>
       </div>
+      {offer && <PredictOffer onYes={afterOffer(acts.accept)} onNo={afterOffer(acts.decline)} />}
       {showKeys
-        ? <p className="keys"><span className="kp"><Kbd>←</Kbd><Kbd>→</Kbd> step</span><span className="kp"><Kbd>Home</Kbd><Kbd>End</Kbd> ends</span><span className="kp"><Kbd>Space</Kbd> play</span><span className="kp"><Kbd>R</Kbd> reset</span><span className="kp"><Kbd>F</Kbd> show all</span></p>
+        ? <p className="keys"><span className="kp"><Kbd>←</Kbd><Kbd>→</Kbd> step</span><span className="kp"><Kbd>Home</Kbd><Kbd>End</Kbd> ends</span><span className="kp"><Kbd>Space</Kbd> play</span><span className="kp"><Kbd>R</Kbd> reset</span><span className="kp"><Kbd>F</Kbd> show all</span>{lesson.predict && <span className="kp"><Kbd>P</Kbd> predict</span>}{ask && <><span className="kp"><Kbd>1</Kbd>–<Kbd>4</Kbd> answer</span><span className="kp"><Kbd>Enter</Kbd> show me</span></>}</p>
         : <p className="keys-hint">Keys: see ? (How to use) in the top bar.</p>}
     </section>
   );
@@ -326,8 +388,8 @@ function LessonView({ lesson, stepParam, view, progress, onVisit, courseOpen, on
           {/* The view switch scrolls away on a phone; the way back to theory stays under the thumb. */}
           <Link className="btn to-theory" to={`/${lesson.id}/learn${query}`} aria-label="Theory" title="Theory"><Icon name="file" /></Link>
           <button className="btn" type="button" onClick={player.back} disabled={idx === 0} aria-label="Back"><Icon name="left" /></button>
-          <span className="stepbar-at">Step {idx + 1}/{steps.length} · <b>{railName(idx)}</b></span>
-          <button className={`btn primary${cue ? " cue" : ""}`} type="button" onClick={player.next}><span>{idx >= last ? "Start over" : "Next"}</span><Icon name={idx >= last ? "replay" : "right"} /></button>
+          <span className="stepbar-at">Step {idx + 1}/{steps.length} · <b>{ask ? "?" : railName(idx)}</b></span>
+          <button className={`btn primary${cue ? " cue" : ""}`} type="button" onClick={ask ? acts.skip : player.next}><span>{ask ? "Show me" : idx >= last ? "Start over" : "Next"}</span><Icon name={idx >= last ? "replay" : "right"} /></button>
         </nav>
       </div>
     );

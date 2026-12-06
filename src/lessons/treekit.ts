@@ -212,3 +212,30 @@ export function trieMemory(title: string, s: TreeState, note: string): MemoryVie
     })
   };
 }
+
+/* ---------- predict helpers: read a drawn tree ---------- */
+
+/** The node drawn active, if exactly one is. */
+export function activeNode(s: TreeState): TNode | undefined {
+  const hit = s.nodes.filter((n) => n.state === "active");
+  return hit.length === 1 ? hit[0] : undefined;
+}
+
+/** The drawn children of a node, left to right. */
+export function childrenOf(s: TreeState, id: number): TNode[] {
+  const kids = new Set(s.edges.filter((e) => e.from === id).map((e) => e.to));
+  return s.nodes.filter((n) => kids.has(n.id)).sort((a, b) => a.col - b.col);
+}
+
+/** The strip index a tile pointer marks, by label. */
+export const stripAt = (s: TreeState, label: string): number | undefined => s.strip?.ptrs?.find((p) => p.label === label)?.at;
+
+/** In a drawn trie, the node a prefix leads to from the root (node 1), or undefined when a letter is missing. */
+export function trieFind(s: TreeState, prefix: string): TNode | undefined {
+  let n = s.nodes.find((x) => x.id === 1);
+  for (const ch of prefix) {
+    if (!n) return undefined;
+    n = childrenOf(s, n.id).find((k) => k.v === ch);
+  }
+  return n;
+}

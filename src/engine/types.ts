@@ -33,6 +33,9 @@ export interface Step<S> {
   retNote?: string;
 }
 
+/** A predict-mode question about the move from one step to the next. */
+export interface Ask { q: string; options: string[]; answer: number; why: string }
+
 export interface Metric { label: string; value: string | number }
 
 /** One memory cell. `tag` replaces the default "[i]" label, e.g. a node address "@3".
@@ -68,6 +71,9 @@ export interface Lesson<I, S> {
 
   /** Pure simulation: one snapshot per step, starting with a problem step and ending with a recap. */
   generate(input: I): Step<S>[];
+
+  /** Optional question for the move i → i+1. Null when that move has nothing worth asking. */
+  predict?: (steps: Step<S>[], i: number) => Ask | null;
 
   Scene: ComponentType<{ step: Step<S> }>;
   legend: { cls: string; label: string }[];

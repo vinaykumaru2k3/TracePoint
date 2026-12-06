@@ -3,6 +3,7 @@ import type { Op } from "../parseOps";
 import TreeScene from "../TreeScene";
 import { nodeMemory } from "../treekit";
 import { BST_MAX, generateBst, parseBst, type BstState } from "./generate";
+import { predictBst } from "./predict";
 import java from "./code/Main.java?raw";
 import python from "./code/main.py?raw";
 import cpp from "./code/main.cpp?raw";
@@ -26,6 +27,7 @@ export default defineLesson<Op[], BstState>({
   ],
   parse: parseBst,
   generate: generateBst,
+  predict: predictBst,
 
   Scene: TreeScene,
   legend: [{ cls: "s-active", label: "current node" }, { cls: "s-visited", label: "path so far" }, { cls: "s-compare", label: "equal or moving" }, { cls: "s-found", label: "found or placed" }, { cls: "s-stale", label: "removed" }],

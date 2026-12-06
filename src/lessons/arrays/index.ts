@@ -1,6 +1,7 @@
 import { defineLesson, type MemoryView } from "../../engine/types";
 import Scene from "./Scene";
 import { generateArray, parseArrayOps, type ArrayOp, type ArrayState } from "./generate";
+import { predictArrays } from "./predict";
 import java from "./code/Main.java?raw";
 import python from "./code/main.py?raw";
 import cpp from "./code/main.cpp?raw";
@@ -24,6 +25,7 @@ export default defineLesson<ArrayOp[], ArrayState>({
   ],
   parse: parseArrayOps,
   generate: generateArray,
+  predict: predictArrays,
 
   Scene,
   legend: [{ cls: "s-active", label: "written" }, { cls: "s-compare", label: "copied from" }, { cls: "s-found", label: "read" }, { cls: "s-stale", label: "past size" }],

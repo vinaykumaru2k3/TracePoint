@@ -2,6 +2,7 @@ import { defineLesson, type MemoryView } from "../../engine/types";
 import { parseNums, type NumsInput } from "../parseOps";
 import Scene from "./Scene";
 import { generateCallStack, type CallStackState } from "./generate";
+import { predictCallStack } from "./predict";
 import java from "./code/Main.java?raw";
 import python from "./code/main.py?raw";
 import cpp from "./code/main.cpp?raw";
@@ -25,6 +26,7 @@ export default defineLesson<NumsInput, CallStackState>({
   ],
   parse: (text) => parseNums(text, { min: 0, max: 7, minLen: 1, maxLen: 1 }),
   generate: generateCallStack,
+  predict: predictCallStack,
 
   Scene,
   legend: [{ cls: "s-active", label: "running frame" }, { cls: "s-found", label: "returning" }],

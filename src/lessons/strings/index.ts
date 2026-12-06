@@ -1,6 +1,7 @@
 import { defineLesson, type MemoryView } from "../../engine/types";
 import Scene from "./Scene";
 import { generateString, parseWord, type StringState } from "./generate";
+import { predictStrings } from "./predict";
 import java from "./code/Main.java?raw";
 import python from "./code/main.py?raw";
 import cpp from "./code/main.cpp?raw";
@@ -24,6 +25,7 @@ export default defineLesson<string, StringState>({
   ],
   parse: parseWord,
   generate: generateString,
+  predict: predictStrings,
 
   Scene,
   legend: [{ cls: "s-active", label: "being copied" }, { cls: "s-found", label: "matches" }, { cls: "s-swap", label: "mismatch" }],

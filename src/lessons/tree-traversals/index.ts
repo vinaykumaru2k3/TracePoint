@@ -3,6 +3,7 @@ import type { NumsInput } from "../parseOps";
 import TreeScene from "../TreeScene";
 import { parseKeys } from "../treekit";
 import { TT_MAX, generateTraversals, type TravState } from "./generate";
+import { predictTraversal } from "./predict";
 import java from "./code/Main.java?raw";
 import python from "./code/main.py?raw";
 import cpp from "./code/main.cpp?raw";
@@ -28,6 +29,7 @@ export default defineLesson<NumsInput, TravState>({
   ],
   parse: (text) => parseKeys(text, TT_MAX),
   generate: generateTraversals,
+  predict: predictTraversal,
 
   Scene: TreeScene,
   legend: [{ cls: "s-active", label: "visiting" }, { cls: "s-visited", label: "on the call stack" }, { cls: "s-compare", label: "in the queue" }, { cls: "s-found", label: "written" }],

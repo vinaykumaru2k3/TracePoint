@@ -2,6 +2,7 @@ import { defineLesson, type ParseResult } from "../../engine/types";
 import DPScene from "../DPScene";
 import { tableMemory } from "../dpkit";
 import { generateBits, type BitInput, type BitOp, type BitState } from "./generate";
+import { predictBits } from "./predict";
 import java from "./code/Main.java?raw";
 import python from "./code/main.py?raw";
 import cpp from "./code/main.cpp?raw";
@@ -56,6 +57,7 @@ export default defineLesson<BitInput, BitState>({
   ],
   parse: parseBits,
   generate: generateBits,
+  predict: predictBits,
 
   Scene: DPScene,
   legend: [{ cls: "s-active", label: "bit set in the result" }, { cls: "s-compare", label: "input bits that decide it" }, { cls: "s-swap", label: "bit dropped off the edge" }, { cls: "s-found", label: "answer" }],

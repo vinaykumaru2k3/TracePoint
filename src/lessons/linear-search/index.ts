@@ -2,6 +2,7 @@ import { defineLesson, type MemoryView } from "../../engine/types";
 import { parseNums, type NumsInput } from "../parseOps";
 import Scene from "./Scene";
 import { generateLinear, type LinearState } from "./generate";
+import { predictLinear } from "./predict";
 import java from "./code/Main.java?raw";
 import python from "./code/main.py?raw";
 import cpp from "./code/main.cpp?raw";
@@ -24,6 +25,7 @@ export default defineLesson<NumsInput, LinearState>({
   ],
   parse: (text) => parseNums(text, { minLen: 1, maxLen: 8, key: "target", keyMin: 0, keyMax: 99, keyRequired: true }),
   generate: generateLinear,
+  predict: predictLinear,
 
   Scene,
   legend: [{ cls: "s-compare", label: "checking" }, { cls: "s-found", label: "match" }, { cls: "s-stale", label: "checked" }],

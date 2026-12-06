@@ -3,6 +3,7 @@ import type { NumsInput } from "../parseOps";
 import TreeScene from "../TreeScene";
 import { nodeMemory } from "../treekit";
 import { AVL_MAX, generateAvl, parseAvl, type AvlState } from "./generate";
+import { predictAvl } from "./predict";
 import java from "./code/Main.java?raw";
 import python from "./code/main.py?raw";
 import cpp from "./code/main.cpp?raw";
@@ -26,6 +27,7 @@ export default defineLesson<NumsInput, AvlState>({
   ],
   parse: parseAvl,
   generate: generateAvl,
+  predict: predictAvl,
 
   Scene: TreeScene,
   legend: [{ cls: "s-active", label: "current or moving up" }, { cls: "s-visited", label: "path" }, { cls: "s-compare", label: "out of balance or moving down" }, { cls: "s-found", label: "new leaf" }],

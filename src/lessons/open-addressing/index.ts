@@ -2,6 +2,7 @@ import { defineLesson, toneOf, type MemoryView } from "../../engine/types";
 import { parseOps, type Op } from "../parseOps";
 import Scene from "./Scene";
 import { SLOTS, TOMB, generateOa, type OaState } from "./generate";
+import { predictOpenAddressing } from "./predict";
 import java from "./code/Main.java?raw";
 import python from "./code/main.py?raw";
 import cpp from "./code/main.cpp?raw";
@@ -25,6 +26,7 @@ export default defineLesson<Op[], OaState>({
   ],
   parse: (text) => parseOps(text, ["add", "contains", "remove"], [], { insert: "add", put: "add", has: "contains", find: "contains", delete: "remove", del: "remove" }),
   generate: generateOa,
+  predict: predictOpenAddressing,
 
   Scene,
   legend: [{ cls: "s-compare", label: "probing" }, { cls: "s-found", label: "match" }, { cls: "s-active", label: "written" }, { cls: "s-stale", label: "tombstone" }],

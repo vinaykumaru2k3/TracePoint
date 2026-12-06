@@ -1,9 +1,10 @@
-import type { MemoryView, ParseResult } from "../engine/types";
+import type { Ask, MemoryView, ParseResult, Step } from "../engine/types";
 import { toneOf } from "../engine/types";
 import type { BlockState } from "../iso/IsoBlock";
 import type { Cell, RowPointer } from "../iso/CellRow";
 import type { GridPointer } from "../iso/GridTable";
 import type { Tile, TilePointer } from "../iso/TreeNodes";
+import { pickValue } from "./askkit";
 
 export type Grid = Cell[][];
 
@@ -89,4 +90,38 @@ export function parseWords(text: string, o: { maxLen: number; count: number }): 
     if (w.length > o.maxLen) return { ok: false, error: `"${w}" is ${w.length} letters long. Keep each word to ${o.maxLen} letters or fewer so the table fits.` };
   }
   return { ok: true, input: items.map((w) => w.toUpperCase()) };
+}
+
+/* Predict helpers. Each reads its truth from the next step's table, never from its text. */
+
+/** A table cell by position: row 0 for a 1D row. */
+export interface CellAt { r: number; c: number; v: Cell["v"] }
+
+const rowsOf = (s: DPState): Cell[][] => (s.kind === "row" ? [s.cells] : s.grid);
+
+/** The one cell whose value differs between two tables of the same shape, or null when none or several did. */
+export function changedCell(a: DPState, b: DPState): CellAt | null {
+  const ra = rowsOf(a), rb = rowsOf(b);
+  if (a.kind !== b.kind || ra.length !== rb.length) return null;
+  let hit: CellAt | null = null;
+  for (let r = 0; r < rb.length; r++) {
+    if (ra[r].length !== rb[r].length) return null;
+    for (let c = 0; c < rb[r].length; c++) {
+      if (ra[r][c].v === rb[r][c].v) continue;
+      if (hit) return null;
+      hit = { r, c, v: rb[r][c].v };
+    }
+  }
+  return hit;
+}
+
+/** "What goes in this cell?": the value the next step writes, plus up to 3 others from the pool `build` gives. */
+export function cellAsk<S extends DPState>(
+  cur: Step<S>, next: Step<S>,
+  build: (cell: CellAt) => { q: string; pool: (string | number)[]; why: string } | null
+): Ask | null {
+  const cell = changedCell(cur.state, next.state);
+  if (!cell || cell.v === null || cell.v === "") return null;
+  const b = build(cell);
+  return b ? pickValue(b.q, cell.v, b.pool, b.why) : null;
 }

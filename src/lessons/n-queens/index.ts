@@ -2,6 +2,7 @@ import { defineLesson, type MemoryView } from "../../engine/types";
 import { parseNums, type NumsInput } from "../parseOps";
 import Scene from "./Scene";
 import { generateQueens, type QueensState } from "./generate";
+import { predictQueens } from "./predict";
 import java from "./code/Main.java?raw";
 import python from "./code/main.py?raw";
 import cpp from "./code/main.cpp?raw";
@@ -24,6 +25,7 @@ export default defineLesson<NumsInput, QueensState>({
   ],
   parse: (text) => parseNums(text, { min: 2, max: 5, minLen: 1, maxLen: 1 }),
   generate: generateQueens,
+  predict: predictQueens,
 
   Scene,
   legend: [{ cls: "s-active", label: "queen" }, { cls: "s-compare", label: "square tried" }, { cls: "s-swap", label: "attacker" }, { cls: "s-found", label: "solution" }],

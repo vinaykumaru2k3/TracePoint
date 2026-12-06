@@ -1,6 +1,7 @@
 import { defineLesson, toneOf } from "../../engine/types";
 import GraphScene from "../GraphScene";
 import { generateUf, parseUf, UF_OPS, type UfInput, type UfState } from "./generate";
+import { predictUf } from "./predict";
 import java from "./code/Main.java?raw";
 import python from "./code/main.py?raw";
 import cpp from "./code/main.cpp?raw";
@@ -24,6 +25,7 @@ export default defineLesson<UfInput, UfState>({
   ],
   parse: parseUf,
   generate: generateUf,
+  predict: predictUf,
 
   Scene: GraphScene,
   legend: [{ cls: "s-active", label: "current node" }, { cls: "s-visited", label: "on the walk" }, { cls: "s-found", label: "root" }],

@@ -2,6 +2,7 @@ import { defineLesson, type MemoryView } from "../../engine/types";
 import { parseOps, type Op } from "../parseOps";
 import Scene from "./Scene";
 import { generateQueue, type QueueState } from "./generate";
+import { predictQueue } from "./predict";
 import java from "./code/Main.java?raw";
 import python from "./code/main.py?raw";
 import cpp from "./code/main.cpp?raw";
@@ -25,6 +26,7 @@ export default defineLesson<Op[], QueueState>({
   ],
   parse: (text) => parseOps(text, "offer", ["poll", "peek"], { enq: "offer", enqueue: "offer", deq: "poll", dequeue: "poll" }),
   generate: generateQueue,
+  predict: predictQueue,
 
   Scene,
   legend: [{ cls: "s-active", label: "just offered" }, { cls: "s-visited", label: "slot touched" }, { cls: "s-found", label: "peeked" }, { cls: "s-default", label: "waiting" }],

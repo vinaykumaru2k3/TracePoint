@@ -2,6 +2,7 @@ import { defineLesson, type MemoryView } from "../../engine/types";
 import { parseNums, type NumsInput } from "../parseOps";
 import Scene from "./Scene";
 import { generateTwoPointers, type TwoPtrState } from "./generate";
+import { predictTwoPointers } from "./predict";
 import java from "./code/Main.java?raw";
 import python from "./code/main.py?raw";
 import cpp from "./code/main.cpp?raw";
@@ -25,6 +26,7 @@ export default defineLesson<NumsInput, TwoPtrState>({
   ],
   parse: (text) => parseNums(text, { minLen: 2, maxLen: 8, key: "target", keyMin: 0, keyMax: 198, keyRequired: true }),
   generate: generateTwoPointers,
+  predict: predictTwoPointers,
 
   Scene,
   legend: [{ cls: "s-compare", label: "lo and hi" }, { cls: "s-found", label: "pair" }, { cls: "s-stale", label: "ruled out" }],

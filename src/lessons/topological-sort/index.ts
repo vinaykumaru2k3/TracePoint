@@ -2,6 +2,7 @@ import { defineLesson } from "../../engine/types";
 import GraphScene from "../GraphScene";
 import { G_EDGES, G_NODES, adjMemory, parseGraph, type GraphInput } from "../graphkit";
 import { generateTopo, type TopoState } from "./generate";
+import { predictTopo } from "./predict";
 import java from "./code/Main.java?raw";
 import python from "./code/main.py?raw";
 import cpp from "./code/main.cpp?raw";
@@ -25,6 +26,7 @@ export default defineLesson<GraphInput, TopoState>({
   ],
   parse: (text) => parseGraph(text, { directed: true }),
   generate: generateTopo,
+  predict: predictTopo,
 
   Scene: GraphScene,
   legend: [{ cls: "s-active", label: "being placed" }, { cls: "s-compare", label: "in the queue" }, { cls: "s-found", label: "placed" }, { cls: "s-swap", label: "stuck in a cycle" }],

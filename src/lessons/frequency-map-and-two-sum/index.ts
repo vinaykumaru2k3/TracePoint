@@ -2,6 +2,7 @@ import { defineLesson, type MemoryView } from "../../engine/types";
 import { parseNums, type NumsInput } from "../parseOps";
 import Scene from "./Scene";
 import { FM_MAX, generateFm, type FmState } from "./generate";
+import { predictTwoSum } from "./predict";
 import java from "./code/Main.java?raw";
 import python from "./code/main.py?raw";
 import cpp from "./code/main.cpp?raw";
@@ -25,6 +26,7 @@ export default defineLesson<NumsInput, FmState>({
   ],
   parse: (text) => parseNums(text, { minLen: 2, maxLen: FM_MAX, key: "target", keyMin: 0, keyMax: 198, keyRequired: true }),
   generate: generateFm,
+  predict: predictTwoSum,
 
   Scene,
   legend: [{ cls: "s-active", label: "current" }, { cls: "s-visited", label: "done" }, { cls: "s-found", label: "pair" }],

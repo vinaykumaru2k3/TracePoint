@@ -2,6 +2,7 @@ import { defineLesson, type MemoryView } from "../../engine/types";
 import { parseOps, type Op } from "../parseOps";
 import Scene from "./Scene";
 import { generateStack, type StackState } from "./generate";
+import { predictStack } from "./predict";
 import java from "./code/Main.java?raw";
 import python from "./code/main.py?raw";
 import cpp from "./code/main.cpp?raw";
@@ -25,6 +26,7 @@ export default defineLesson<Op[], StackState>({
   ],
   parse: (text) => parseOps(text, "push", ["pop", "peek"]),
   generate: generateStack,
+  predict: predictStack,
 
   Scene,
   legend: [{ cls: "s-active", label: "pushed or popped" }, { cls: "s-found", label: "peeked" }, { cls: "s-default", label: "waiting" }],

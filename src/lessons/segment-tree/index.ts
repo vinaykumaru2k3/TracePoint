@@ -2,6 +2,7 @@ import { defineLesson, toneOf, type MemoryView, type ParseResult } from "../../e
 import { parseNums } from "../parseOps";
 import TreeScene from "../TreeScene";
 import { SEG_MAX, SEG_OPS, generateSegmentTree, type SegInput, type SegOp, type SegState } from "./generate";
+import { predictSegment } from "./predict";
 import java from "./code/Main.java?raw";
 import python from "./code/main.py?raw";
 import cpp from "./code/main.cpp?raw";
@@ -64,6 +65,7 @@ export default defineLesson<SegInput, SegState>({
   ],
   parse: parseSegment,
   generate: generateSegmentTree,
+  predict: predictSegment,
 
   Scene: TreeScene,
   legend: [

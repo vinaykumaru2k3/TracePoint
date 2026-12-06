@@ -170,8 +170,10 @@ a { color: inherit; text-decoration: none; }
 .floor circle { fill: var(--grid-dot); stroke: none; }
 .stage-top { position: relative; display: flex; align-items: flex-start; gap: 10px; }
 .stage-ctl { margin-left: auto; display: flex; gap: 6px; align-items: center; }
-.stage-ctl .zoom[aria-pressed="true"] { border-color: var(--inv-bg); background: var(--inv-bg); color: var(--inv-fg); }
+.stage-ctl .zoom[aria-pressed="true"], .stage-ctl .predict-tgl[aria-pressed="true"] { border-color: var(--inv-bg); background: var(--inv-bg); color: var(--inv-fg); }
 .stage-ctl .btn.speed { min-inline-size: 96px; font-variant-numeric: tabular-nums; }
+/* Reset reads as a word above 560px; its icon stands in for the word on a phone */
+.stage-ctl .reset .icon { display: none; }
 /* Play is a strong secondary (edge outline); Next in the explanation is the one primary. */
 .stage-ctl .play { position: relative; overflow: hidden; padding: 4px 14px; gap: 8px; justify-content: center; min-width: 104px; border-color: var(--edge); font-size: 12px; }
 /* countdown to the next step while playing, along the play button's bottom edge */
@@ -205,6 +207,8 @@ a { color: inherit; text-decoration: none; }
 .scrub-ticks li::before { content: ""; box-sizing: border-box; width: min(5px, 60%); min-width: 1px; height: 6px; border-radius: 2px; border: 1px solid color-mix(in oklab, var(--muted) 55%, var(--line-strong)); background: var(--surface); transition: height 0.2s var(--ease), background-color 0.2s, border-color 0.2s; }
 .scrub-ticks li.past::before { height: 14px; background: var(--k); border-color: color-mix(in oklab, var(--k) 45%, var(--ink)); }
 .scrub-ticks li.seen::before { height: 10px; background: color-mix(in oklab, var(--k) 45%, var(--surface)); border-color: color-mix(in oklab, var(--k) 40%, var(--line-strong)); }
+/* A step kept back by an open question keeps the plain future look whether seen or not: only its height differs. */
+.scrub-ticks li.hid::before { background: var(--surface); border-color: color-mix(in oklab, var(--muted) 55%, var(--line-strong)); }
 .scrub-ticks li.cur::before { visibility: hidden; }
 .scrub-ticks li.pk::before { height: 18px; border-color: var(--ink); }
 .scrub-base { position: absolute; left: 0; right: 0; top: 38px; height: 2px; border-radius: 1px; background: var(--line); transition: background-color 0.2s; }
@@ -287,7 +291,7 @@ a { color: inherit; text-decoration: none; }
 .explain h2 { font-size: var(--fs-title); line-height: 1.3; font-weight: 600; }
 .explain .say { font-size: var(--fs-content); line-height: var(--lh-content); color: var(--ink); }
 /* key idea: a watch block, a mono label and a 2px left rule */
-.idea { padding-left: 12px; border-left: 2px solid var(--line-strong); font-size: var(--fs-content); line-height: var(--lh-content); color: var(--muted); }
+.idea, .ask { padding-left: 12px; border-left: 2px solid var(--line-strong); font-size: var(--fs-content); line-height: var(--lh-content); color: var(--muted); }
 .idea small { display: block; margin-bottom: 2px; font-family: var(--mono); font-size: var(--fs-chrome); font-weight: 500; color: var(--muted); letter-spacing: 0.04em; }
 .explain .stephead { font-size: var(--fs-chrome); text-transform: none; letter-spacing: 0; color: var(--ink); }
 .explain .stephead b { margin-right: 10px; font-weight: 600; color: var(--muted); }
@@ -299,6 +303,30 @@ a { color: inherit; text-decoration: none; }
 .keys .kp { white-space: nowrap; }
 .keys-hint { font-size: var(--fs-chrome); color: var(--muted); }
 @media (hover: none) { .keys, .keys-hint { display: none; } }
+/* The revealed step's heading takes focus after an answer; like the h1, the ring would only confuse sighted users. */
+.explain h2:focus, #ask-q:focus { outline: none; }
+/* predict: the question sits under the watch note with the same left rule; the options are full-width rows */
+.ask { display: grid; gap: 8px; color: var(--ink); }
+.ask small { font-family: var(--mono); font-size: var(--fs-chrome); font-weight: 500; color: var(--muted); letter-spacing: 0.04em; }
+.opts { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.opt { inline-size: 100%; display: flex; align-items: center; gap: 10px; padding: 6px 10px; text-align: start; font: inherit; line-height: 1.4; color: var(--ink); background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--radius); }
+button.opt { cursor: pointer; transition: background 0.15s; }
+button.opt:hover { background: var(--surface-2); }
+.opt .kbd { flex: none; }
+.opt .n { flex: none; min-inline-size: 2ch; font-size: var(--fs-micro); color: var(--muted); font-variant-numeric: tabular-nums; }
+.opt.wrong { background: var(--wrong-chip); }
+.opt .mark { margin-inline-start: auto; display: inline-flex; color: var(--muted); }
+.opt.answer .mark { color: var(--done); }
+.ask-skip { justify-self: start; padding: 0; font: inherit; font-size: var(--fs-chrome); color: var(--muted); text-decoration: underline; text-underline-offset: 3px; background: none; border: 0; cursor: pointer; }
+.ask-skip:hover { color: var(--ink); }
+.why { color: var(--muted); }
+/* an answer's result: an icon and the words, never colour alone */
+.verdict { display: flex; align-items: baseline; gap: 8px; font-size: var(--fs-content); line-height: var(--lh-content); color: var(--ink); }
+/* the icon sits beside the first line, also when the verdict wraps */
+.verdict .icon { flex: none; align-self: flex-start; margin-top: 0.35em; color: var(--done); }
+.verdict.miss .icon { color: var(--muted); }
+.offer { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; font-size: var(--fs-chrome); color: var(--muted); }
+.offer p { flex: 1 1 auto; }
 
 .right > .codewrap { flex: 1 1 auto; min-height: 140px; display: flex; flex-direction: column; overflow: hidden; }
 .codewrap > * { flex: none; }
@@ -425,7 +453,7 @@ a { color: inherit; text-decoration: none; }
 
 @media (prefers-reduced-motion: reduce) {
   .btn.cue { animation: none; box-shadow: 0 0 0 3px color-mix(in oklab, var(--edge-active) 45%, transparent); }
-  .box, .ptr, .tree-tag, .bar i, .btn, .ln, .edge, .win, .icon-btn, .scrub-head, .scrub-base i, .scrub-ticks li::before, .page, .side-body, .side-col.shut .side-body { transition: none; }
+  .box, .ptr, .tree-tag, .bar i, .btn, .ln, .edge, .win, .icon-btn, .scrub-head, .scrub-base i, .scrub-ticks li::before, .opt, .page, .side-body, .side-col.shut .side-body { transition: none; }
   .enter, .crop-cue, .ring.fresh .ring-arc, .ring.fresh .ring-check, .drawer[open] .drawer-sheet, .drawer[open]::backdrop { animation: none; }
   .tick { display: none; }
   .run-fold > summary::before, .memhead .memtitle::before { transition: none; }
@@ -509,13 +537,21 @@ a { color: inherit; text-decoration: none; }
   /* the explanation is pinned so the sentence still starts above the step bar */
   .explain h2 { font-size: 17px; }
   .explain .say { font-size: 14px; line-height: 1.55; }
-  .idea { font-size: 14px; line-height: 1.55; }
+  .idea, .ask, .verdict { font-size: 14px; line-height: 1.55; }
   .stage-ctl { margin-left: 0; gap: 4px; }
-  /* the widest speed label (Speed 0.5×) is reserved, so the four controls share the row with slack */
+  /* the widest speed label (Speed 0.5×) is reserved, so the five controls share the row */
   .stage-ctl .btn.sm { padding-inline: 8px; }
   .stage-ctl .btn.speed { min-inline-size: 90px; }
-  .stage-ctl .play { min-inline-size: 84px; padding-inline: 10px; }
+  .stage-ctl .play { min-inline-size: 44px; padding-inline: 10px; }
   .stage-ctl .zoom .icon { display: none; }
+  /* Predict, Reset and Play go icon-only (their names stay for screen readers), so the controls keep one row */
+  .stage-ctl .reset .icon { display: inline-block; }
+  .stage-ctl .predict-tgl, .stage-ctl .reset { padding-inline: 8px; }
+  .stage-ctl .predict-tgl .lbl, .stage-ctl .reset .lbl, .stage-ctl .play .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  /* While a question is open it follows the step's sentence and the watch note steps aside, so the question is on the first screen. */
+  .flow-main .explain.asking .idea { display: none; }
+  /* the step bar already marks the step with ?, so the Predict label is kept for screen readers only */
+  .flow-main .explain .ask:not(.done) > small { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .flow-main .explain .pane-title, .flow-main .explain .nav, .flow-main .explain .keys, .flow-main .explain .keys-hint, .flow-main .explain > .head { display: none; }
   /* The step bar already reads "Step N/M · op" and the timeline counts the steps, so the head drops its meta line. */
   .lesson-head.trace-head .meta { display: none; }
@@ -804,6 +840,7 @@ a { color: inherit; text-decoration: none; }
 /* touch screens: every control is at least 44px in both directions (the search button keeps its own wider minimum inline size) */
 @media (pointer: coarse) {
   .icon-btn, .btn, .btn.sm, .lesson-tabs .tab { min-inline-size: 44px; min-block-size: 44px; }
+  .opt, .ask-skip { min-block-size: 44px; }
   .run-fold > summary, .mem > summary { min-block-size: 44px; }
   .mem > summary { display: flex; align-items: center; }
   .search-btn { min-block-size: 44px; }

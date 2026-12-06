@@ -21,11 +21,25 @@ export function scrubKey(key: string, idx: number, last: number): number | null 
   return Math.max(0, Math.min(last, to));
 }
 
+/**
+ * A tick's classes: where it sits against the playhead (cur, past, seen up to the furthest step reached),
+ * hid for a step kept back (it keeps the plain future look, so only its height says it was seen), and pk while hovered.
+ */
+export function tickClass(i: number, idx: number, reached: number, peek: number | null, hid: boolean): string {
+  const at = i === idx ? "cur" : i < idx ? "past" : i <= reached ? "seen" : "";
+  return [at, hid ? "hid" : "", peek === i && i !== idx ? "pk" : ""].filter(Boolean).join(" ");
+}
+
+/* The neutral fill kindColor gives an unknown kind; the tick's border keeps it visible on the track. */
+const HIDDEN_K = kindColor("");
+
 interface Props {
   steps: AnyStep[]; idx: number; reached: number;
   /** The short name on the knob. */
   name(i: number): string;
   title(i: number): string;
+  /** A step kept back (predict): its tick shows no kind colour. */
+  hidden?(i: number): boolean;
   onJump(i: number): void;
 }
 
@@ -34,7 +48,7 @@ interface Props {
    track to scrub; the slider handles its own keys. Hovering previews a step's title in the header without moving
    the playhead. The track always fits its width, however long the run. It owns the hover and drag state, so a
    hover re-renders only this component. */
-export default function Scrubber({ steps, idx, reached, name, title, onJump }: Props) {
+export default function Scrubber({ steps, idx, reached, name, title, hidden, onJump }: Props) {
   const [peek, setPeek] = useState<number | null>(null);
   const scrubRef = useRef<HTMLDivElement>(null);
   const scrubbing = useRef(false);
@@ -70,7 +84,6 @@ export default function Scrubber({ steps, idx, reached, name, title, onJump }: P
     if (to !== idx) onJump(to);
   };
 
-  const tickCls = (i: number) => (i === idx ? "cur" : i < idx ? "past" : i <= reached ? "seen" : "") + (peek === i && i !== idx ? " pk" : "");
   const shown = peek !== null && peek !== idx ? peek : idx;
   const at = (i: number) => `${((i + 0.5) / steps.length) * 100}%`;
   return (
@@ -87,7 +100,10 @@ export default function Scrubber({ steps, idx, reached, name, title, onJump }: P
         onPointerLeave={() => setPeek(null)} onKeyDown={onKeyDown}
         style={{ "--x": (idx + 0.5) / steps.length } as CSSProperties}>
         <ol className="scrub-ticks" aria-hidden="true" style={{ gridTemplateColumns: `repeat(${steps.length}, minmax(0, 1fr))` }}>
-          {steps.map((s, i) => <li key={i} className={tickCls(i)} style={{ "--k": kindColor(s.kind) } as CSSProperties} />)}
+          {steps.map((s, i) => {
+            const hid = hidden?.(i) ?? false;
+            return <li key={i} className={tickClass(i, idx, reached, peek, hid)} style={{ "--k": hid ? HIDDEN_K : kindColor(s.kind) } as CSSProperties} />;
+          })}
         </ol>
         <div className="scrub-base" aria-hidden="true"><i style={{ width: at(idx) }} /></div>
         <span className="scrub-head" aria-hidden="true" style={{ left: at(idx) }}>

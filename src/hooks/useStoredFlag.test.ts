@@ -19,7 +19,14 @@ describe("resetTips", () => {
     expect(store["tracepoint-keys-seen"]).toBe("0");
     expect(store["tracepoint-tip-seen"]).toBe("0");
     expect(store["tracepoint-intro-hidden"]).toBe("0");
-    expect(seen.map((s) => s.key).sort()).toEqual(["tracepoint-intro-hidden", "tracepoint-keys-seen", "tracepoint-tip-seen"]);
+    expect(store["tracepoint-predict-offered"]).toBe("0");
+    expect(seen.map((s) => s.key).sort()).toEqual(["tracepoint-intro-hidden", "tracepoint-keys-seen", "tracepoint-predict-offered", "tracepoint-tip-seen"]);
     expect(seen.every((s) => s.value === false)).toBe(true);
+  });
+
+  it("leaves the predict switch alone", () => {
+    store["tracepoint-predict"] = "1";
+    resetTips();
+    expect(store["tracepoint-predict"]).toBe("1");
   });
 });

@@ -2,6 +2,7 @@ import { defineLesson } from "../../engine/types";
 import GraphScene from "../GraphScene";
 import { G_EDGES, G_NODES, W_MAX, adjMemory, parseGraph, type GraphInput } from "../graphkit";
 import { generateMst, type MstState } from "./generate";
+import { predictMst } from "./predict";
 import java from "./code/Main.java?raw";
 import python from "./code/main.py?raw";
 import cpp from "./code/main.cpp?raw";
@@ -25,6 +26,7 @@ export default defineLesson<GraphInput, MstState>({
   ],
   parse: (text) => parseGraph(text, { weighted: true }),
   generate: generateMst,
+  predict: predictMst,
 
   Scene: GraphScene,
   legend: [{ cls: "s-active", label: "edge being added" }, { cls: "s-visited", label: "in Prim's tree" }, { cls: "s-swap", label: "would close a loop" }, { cls: "s-stale", label: "skipped entry" }],

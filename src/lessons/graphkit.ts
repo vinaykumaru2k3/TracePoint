@@ -164,3 +164,31 @@ export function forestLayout(ids: string[], parent: Record<string, string>): Rec
   for (const r of ids.filter((x) => parent[x] === x)) place(r, 0);
   return pos;
 }
+
+/* ---------- predict helpers ---------- */
+
+/** The letter of the node that the flag named `label` points at. */
+export function flagged(s: GraphState, label: string): string | undefined {
+  const p = s.ptrs.find((q) => q.label === label);
+  const n = p && p.node !== null ? s.nodes.find((m) => m.id === p.node) : undefined;
+  return n === undefined ? undefined : String(n.v);
+}
+
+/** The weight drawn on the edge between two nodes, either way round. */
+export function weightOf(s: GraphState, a: string, b: string): number | undefined {
+  const e = s.edges.find((x) => (x.from === idOf(a) && x.to === idOf(b)) || (x.from === idOf(b) && x.to === idOf(a)));
+  return e && typeof e.w === "number" ? e.w : undefined;
+}
+
+/** Letters of the nodes that `x` shares a drawn edge with. */
+export function neighboursOf(s: GraphState, x: string): string[] {
+  const letter = (id: number) => String(s.nodes.find((n) => n.id === id)?.v ?? "");
+  return s.edges.flatMap((e) => (e.from === idOf(x) ? [letter(e.to)] : !e.dir && e.to === idOf(x) ? [letter(e.from)] : []));
+}
+
+/** The root of `x` in a parent map: follow parent links until a node is its own parent. */
+export function rootIn(parent: Record<string, string>, x: string): string {
+  let r = x;
+  for (let k = 0; parent[r] !== undefined && parent[r] !== r && k < 64; k++) r = parent[r];
+  return r;
+}

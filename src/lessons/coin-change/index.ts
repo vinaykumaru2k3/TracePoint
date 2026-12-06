@@ -2,6 +2,7 @@ import { defineLesson } from "../../engine/types";
 import DPScene from "../DPScene";
 import { parseInts } from "../dpkit";
 import { generateCoinChange, type CoinInput, type CoinState } from "./generate";
+import { predictCoinChange } from "./predict";
 import java from "./code/Main.java?raw";
 import python from "./code/main.py?raw";
 import cpp from "./code/main.cpp?raw";
@@ -36,6 +37,7 @@ export default defineLesson<CoinInput, CoinState>({
     return { ok: true, input: { coins: c.input, amount: a.input[0] } };
   },
   generate: generateCoinChange,
+  predict: predictCoinChange,
 
   Scene: DPScene,
   legend: [{ cls: "s-active", label: "cell or coin being used" }, { cls: "s-compare", label: "cells read" }, { cls: "s-found", label: "answer and coins picked" }],
