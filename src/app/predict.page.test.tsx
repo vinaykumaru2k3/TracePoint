@@ -28,7 +28,26 @@ vi.mock("./usePredict", async (importOriginal) => {
   };
 });
 
+/* The keys the page hands the keyboard handler, the hold it hands the player and the steps it jumps to, caught from
+   the last render so a key press can be replayed without a DOM. */
+const caught: { keys?: import("../hooks/useKeyboard").Keys; hold?: boolean; jumps: number[] } = { jumps: [] };
+vi.mock("../hooks/useKeyboard", async (importOriginal) => {
+  const real = await importOriginal<typeof import("../hooks/useKeyboard")>();
+  return { ...real, useKeyboard: (keys: import("../hooks/useKeyboard").Keys, enabled?: boolean) => { caught.keys = keys; real.useKeyboard(keys, enabled); } };
+});
+vi.mock("../engine/usePlayer", async (importOriginal) => {
+  const real = await importOriginal<typeof import("../engine/usePlayer")>();
+  return {
+    ...real,
+    usePlayer: (...args: Parameters<typeof real.usePlayer>) => {
+      caught.hold = args[4];
+      return { ...real.usePlayer(...args), jump: (i: number) => { caught.jumps.push(i); } };
+    },
+  };
+});
+
 const { AppRoutes } = await import("./App");
+const { timerArmed } = await import("../engine/usePlayer");
 
 const at = (path: string) => renderToStaticMarkup(
   <MemoryRouter initialEntries={[path]}><AppRoutes progress={{}} onVisit={() => {}} courseOpen={false} onCloseCourse={() => {}} /></MemoryRouter>);
@@ -49,7 +68,7 @@ beforeAll(() => {
   vi.stubGlobal("localStorage", { getItem: (k: string) => data[k] ?? null, setItem: (k: string, v: string) => { data[k] = v; } });
 });
 afterAll(() => { vi.unstubAllGlobals(); });
-beforeEach(() => { data = {}; answers.clear(); });
+beforeEach(() => { data = {}; answers.clear(); caught.jumps = []; caught.keys = undefined; caught.hold = undefined; });
 
 describe("predict on the lesson page", () => {
   beforeEach(() => { data["tracepoint-predict"] = "1"; });
@@ -131,6 +150,52 @@ describe("predict on the lesson page", () => {
     const phone = css.slice(from, css.indexOf("\n}\n", from));
     expect(phone).not.toMatch(/\.stage-ctl\s*\{[^}]*flex-wrap:\s*wrap/);
     expect(phone).toMatch(/\.stage-ctl \.predict-tgl \.lbl, \.stage-ctl \.reset \.lbl, \.stage-ctl \.play \.lbl\s*\{[^}]*clip:/);
+  });
+
+  it("→ at an open question skips it: no answer is right or wrong, step 3 has no result line, and Play holds", () => {
+    const html = at("/binary-search/2");
+    expect(caught.hold).toBe(true);
+    expect(timerArmed(true, true, 1, steps.length - 1, caught.hold)).toBe(false);
+    caught.keys!.next();
+    expect(answers.get(1)).toEqual({ pick: null });
+    expect(caught.jumps).toEqual([2]);
+    const next = at("/binary-search/3");
+    expect(text(next)).not.toContain("Not quite");
+    expect(text(next)).not.toMatch(/Right: /);
+    expect(live(next)).toMatch(/^Step 3 of /);
+    expect(html).toContain('id="ask-q"');
+  });
+
+  it("wires 1 to 4 and Enter only while a question is open, and lists them in the key legend", () => {
+    const html = at("/binary-search/2");
+    expect(caught.keys!.pick).toBeDefined();
+    expect(caught.keys!.enter).toBeDefined();
+    expect(caught.keys!.predict).toBeDefined();
+    const legend = text(html.match(/<p class="keys">.*?<\/p>/)![0]);
+    expect(legend).toContain("P predict");
+    expect(legend).toContain("1–4 answer");
+    expect(legend).toContain("Enter show me");
+    /* A key past the last option does nothing. */
+    const n = bs.predict!(steps, 1)!.options.length;
+    caught.keys!.pick!(n);
+    expect(answers.size).toBe(0);
+    caught.keys!.pick!(n - 1);
+    expect(answers.get(1)).toEqual({ pick: n - 1 });
+    expect(caught.jumps).toEqual([2]);
+    /* With no question open (predict off) nothing holds and the answer keys are unset. */
+    data["tracepoint-predict"] = "0";
+    const after = at("/binary-search/2");
+    expect(caught.hold).toBe(false);
+    expect(caught.keys!.pick).toBeUndefined();
+    expect(caught.keys!.enter).toBeUndefined();
+    expect(text(after.match(/<p class="keys">.*?<\/p>/)![0])).not.toContain("1–4 answer");
+  });
+
+  it("Enter at an open question is Show me", () => {
+    at("/binary-search/2");
+    caught.keys!.enter!();
+    expect(answers.get(1)).toEqual({ pick: null });
+    expect(caught.jumps).toEqual([2]);
   });
 
   it("names the step with ? and offers Show me in the phone step bar", () => {

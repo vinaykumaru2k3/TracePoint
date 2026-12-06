@@ -88,7 +88,10 @@ function LessonView({ lesson, stepParam, view, progress, onVisit, courseOpen, on
   const wanted = Number.parseInt(stepParam ?? "1", 10);
   const idx = Math.max(0, Math.min(last, Number.isFinite(wanted) ? wanted - 1 : 0));
   const setIdx = useCallback((i: number) => navigate(`/${lesson.id}/${i + 1}${query}`, { replace: true }), [navigate, lesson.id, query]);
-  const player = usePlayer(last, idx, setIdx, view === "trace");
+  /* Predict: while a question is open at this step, every later step stays hidden, the timeline included,
+     and autoplay holds there rather than skipping it. */
+  const predict = usePredict(lesson, steps, text);
+  const player = usePlayer(last, idx, setIdx, view === "trace", predict.open(idx) !== null);
   /* The camera reads big drawings up close; the viewer can ask for the whole drawing instead. */
   const [whole, setWhole] = useStoredFlag(WHOLE_KEY, false);
   const [cropped, setCropped] = useState(false);
@@ -107,11 +110,6 @@ function LessonView({ lesson, stepParam, view, progress, onVisit, courseOpen, on
   /* The first-visit tip under the timeline goes once dismissed, or once the viewer reaches step 3 on their own. */
   const { showTip, dismissTip } = useTip(idx);
   const zoom = useMemo<Zoom>(() => ({ lens: LENS, whole, onCrop: setCropped }), [whole]);
-  useKeyboard({
-    prev: player.back, next: () => player.jump(idx + 1), first: () => player.jump(0), last: () => player.jump(last),
-    toggle: player.toggle, reset: player.reset, whole: () => { if (cropped || whole) toggleWhole(); },
-    onStep: () => { if (!keysSeen) setKeysSeen(true); }
-  }, view === "trace");
   const theory = view === "theory";
 
   /* Saved progress counts steps of the default run only. A custom run keeps its own furthest step, keyed by its input. */
@@ -141,8 +139,6 @@ function LessonView({ lesson, stepParam, view, progress, onVisit, courseOpen, on
   const cue = idx === 0 && !player.playing;
   const railName = (i: number) => stepName(steps, i, runOp);
 
-  /* Predict: while a question is open at this step, every later step stays hidden, the timeline included. */
-  const predict = usePredict(lesson, steps, text);
   const ask = theory ? null : predict.open(idx);
   const answered = ask || theory ? undefined : predict.picked(idx);
   const doneAsk = answered ? predict.askAt(idx) : null;
@@ -153,6 +149,15 @@ function LessonView({ lesson, stepParam, view, progress, onVisit, courseOpen, on
   /* After an answer focus goes to the revealed step's heading; a question that opens takes focus otherwise. */
   const revealed = useRef(false);
   const acts = predictActions(predict, idx, (i) => { revealed.current = true; player.jump(i); });
+  /* Keys share the click path: while a question is open, → and Enter are Show me and 1 to 4 pick an option. */
+  useKeyboard({
+    prev: player.back, next: ask ? acts.skip : () => player.jump(idx + 1), first: () => player.jump(0), last: () => player.jump(last),
+    toggle: player.toggle, reset: player.reset, whole: () => { if (cropped || whole) toggleWhole(); },
+    onStep: () => { if (!keysSeen) setKeysSeen(true); },
+    predict: lesson.predict ? predict.toggle : undefined,
+    pick: ask ? (n) => { if (n < ask.options.length) acts.pick(n); } : undefined,
+    enter: ask ? acts.skip : undefined,
+  }, view === "trace");
   const offer = !theory && !!lesson.predict && !predict.on && !predict.offered && idx >= 3;
   /* The offer leaves once answered; unless a question opens in its place, focus goes to the step's Next button. */
   const offerDone = useRef(false);
@@ -320,7 +325,7 @@ function LessonView({ lesson, stepParam, view, progress, onVisit, courseOpen, on
       </div>
       {offer && <PredictOffer onYes={afterOffer(acts.accept)} onNo={afterOffer(acts.decline)} />}
       {showKeys
-        ? <p className="keys"><span className="kp"><Kbd>←</Kbd><Kbd>→</Kbd> step</span><span className="kp"><Kbd>Home</Kbd><Kbd>End</Kbd> ends</span><span className="kp"><Kbd>Space</Kbd> play</span><span className="kp"><Kbd>R</Kbd> reset</span><span className="kp"><Kbd>F</Kbd> show all</span></p>
+        ? <p className="keys"><span className="kp"><Kbd>←</Kbd><Kbd>→</Kbd> step</span><span className="kp"><Kbd>Home</Kbd><Kbd>End</Kbd> ends</span><span className="kp"><Kbd>Space</Kbd> play</span><span className="kp"><Kbd>R</Kbd> reset</span><span className="kp"><Kbd>F</Kbd> show all</span>{lesson.predict && <span className="kp"><Kbd>P</Kbd> predict</span>}{ask && <><span className="kp"><Kbd>1</Kbd>–<Kbd>4</Kbd> answer</span><span className="kp"><Kbd>Enter</Kbd> show me</span></>}</p>
         : <p className="keys-hint">Keys: see ? (How to use) in the top bar.</p>}
     </section>
   );

@@ -2,10 +2,17 @@ import { useEffect, useRef } from "react";
 
 export interface Keys { prev(): void; next(): void; first(): void; last(): void; toggle(): void; reset(): void; whole?(): void;
   /** Called when the learner steps with a key (prev, next, first, last). */
-  onStep?(): void }
+  onStep?(): void;
+  /** P: switch predict on or off. */
+  predict?(): void;
+  /** 1 to 4: answer the open question with option n (0-based). Set only while a question is open. */
+  pick?(n: number): void;
+  /** Enter: Show me for the open question. Set only while a question is open. */
+  enter?(): void }
 
 /**
- * Arrow keys step, Home and End jump, Space plays, R resets, F shows the whole drawing.
+ * Arrow keys step, Home and End jump, Space plays, R resets, F shows the whole drawing, P switches predict.
+ * While a question is open, 1 to 4 answer it and Enter is Show me (not on a button, link or input, where Enter presses it).
  * Ignored while typing, with a modifier held, inside a dialog, or where a widget owns the arrows (tabs).
  * Space on a button the viewer reached with the keyboard still presses that button; after a mouse
  * click (no focus ring) Space means play, so it never re-presses the last clicked control.
@@ -26,6 +33,13 @@ export function makeKeyHandler(k: Keys, enabled: boolean): (e: KeyboardEvent) =>
     else if (e.key === "End") { k.last(); k.onStep?.(); e.preventDefault(); }
     else if (e.key === "r" || e.key === "R") k.reset();
     else if (e.key === "f" || e.key === "F") k.whole?.();
+    else if (e.key === "p" || e.key === "P") k.predict?.();
+    else if (k.pick && e.key >= "1" && e.key <= "4" && e.key.length === 1) { k.pick(Number(e.key) - 1); e.preventDefault(); }
+    else if (e.key === "Enter" && k.enter) {
+      if (t?.matches("button, a, input")) return;
+      k.enter();
+      e.preventDefault();
+    }
     else if (e.key === " ") {
       const keyboardFocus = !!t && t.matches("button, a, summary") && t.matches(":focus-visible");
       if (keyboardFocus) return;
