@@ -4,6 +4,8 @@ import { MemoryRouter } from "react-router-dom";
 import { LESSON_BY_ID } from "../lessons";
 import { runOpOf, stepName } from "../engine/stepName";
 import type { PredictPick } from "./usePredict";
+// @ts-expect-error node:fs has no types in the app tsconfig
+import { readFileSync } from "node:fs";
 
 /* The repo renders to static markup (no DOM), so a click cannot happen here. The answers a click would record
    live in this map instead; Predict.test.tsx checks that a click records the answer and moves to the next step. */
@@ -100,6 +102,15 @@ describe("predict on the lesson page", () => {
   it("puts a Predict switch in the stage controls", () => {
     const ctl = at("/binary-search/2").match(/<div class="stage-ctl">.*?<\/div>/)![0];
     expect(ctl).toMatch(/<button[^>]*aria-pressed="true"[^>]*>(?:<[^>]+>)*Predict/);
+    expect(ctl).toMatch(/<button[^>]*class="btn sm predict-tgl"[^>]*aria-label="Predict"/);
+  });
+
+  it("keeps the stage controls on one row on a phone: the switch goes icon-only", () => {
+    const css: string = readFileSync("src/app.css", "utf8");
+    const from = css.indexOf("@media (max-width: 560px) {");
+    const phone = css.slice(from, css.indexOf("\n}\n", from));
+    expect(phone).not.toMatch(/\.stage-ctl\s*\{[^}]*flex-wrap:\s*wrap/);
+    expect(phone).toMatch(/\.stage-ctl \.predict-tgl \.lbl\s*\{[^}]*clip:/);
   });
 
   it("names the step with ? and offers Show me in the phone step bar", () => {

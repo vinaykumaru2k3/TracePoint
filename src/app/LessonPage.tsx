@@ -238,7 +238,7 @@ function LessonView({ lesson, stepParam, view, progress, onVisit, courseOpen, on
             <button className="btn sm zoom" type="button" onClick={onWhole} disabled={!cropped && !whole} aria-pressed={whole} title="Fit the whole drawing on the stage, or read it up close (F)">
               <Icon name={whole ? "focus" : "expand"} size={12} />Show all
             </button>
-            {lesson.predict && <button className="btn sm predict-tgl" type="button" onClick={predict.toggle} aria-pressed={predict.on} title="Guess each move before it is shown">Predict</button>}
+            {lesson.predict && <button className="btn sm predict-tgl" type="button" onClick={predict.toggle} aria-pressed={predict.on} aria-label="Predict" title="Guess each move before it is shown"><Icon name="guess" size={12} /><span className="lbl">Predict</span></button>}
             <button className="btn sm" type="button" onClick={player.reset} disabled={idx === 0}>Reset</button>
             <button className="btn sm speed" ref={speedRef} type="button" onClick={player.cycleSpeed} aria-label={`Playback speed ${player.speed}×`}>Speed {player.speed}×</button>
             <button className="btn play" type="button" onClick={player.toggle}>
