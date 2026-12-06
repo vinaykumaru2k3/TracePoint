@@ -38,7 +38,7 @@ const theory: LessonTheory = {
     "Visiting children in the order they were inserted, as a hash map may. The suggestions then come out unsorted. Sort the children, or use a 26-slot array.",
     "Rebuilding the trie for every keystroke. Build it once, then reuse it for each new prefix."
   ],
-  bug: { ask: "Which part of the trie can hold words that start with the typed prefix?", right: "subtree under the prefix node", wrong: "whole trie" }
+  bug: { ask: "To list words that start with the typed prefix, which part of the trie must be searched?", right: "subtree under the prefix node", wrong: "whole trie" }
 };
 
 export default theory;

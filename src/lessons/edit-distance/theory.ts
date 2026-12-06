@@ -42,7 +42,7 @@ const theory: LessonTheory = {
     "Forgetting the 1 when the letters differ. Replace, delete and insert each cost one edit, so the cell is 1 plus the smallest neighbour.",
     "Counting a kept letter as an edit. When the letters match, the cell copies the diagonal and adds nothing."
   ],
-  bug: { ask: "Row i of the table covers the first i letters of word a. Which is the last of them?", right: "a[i-1]", wrong: "a[i]" }
+  bug: { ask: "Letters of `a` are indexed from 0. Row i covers the first i letters of `a`. Which is the last of them?", right: "a[i-1]", wrong: "a[i]" }
 };
 
 export default theory;
