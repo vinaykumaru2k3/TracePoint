@@ -154,6 +154,15 @@ function LessonView({ lesson, stepParam, view, progress, onVisit, courseOpen, on
   const revealed = useRef(false);
   const acts = predictActions(predict, idx, (i) => { revealed.current = true; player.jump(i); });
   const offer = !theory && !!lesson.predict && !predict.on && !predict.offered && idx >= 3;
+  /* The offer leaves once answered; unless a question opens in its place, focus goes to the step's Next button. */
+  const offerDone = useRef(false);
+  const afterOffer = (act: () => void) => () => { offerDone.current = true; act(); };
+  useEffect(() => {
+    if (offer || !offerDone.current) return;
+    offerDone.current = false;
+    if (document.getElementById("ask-q")) return;
+    document.querySelector<HTMLElement>(phone ? "[data-step-controls] .btn.primary" : "#step-controls .btn.primary")?.focus();
+  }, [offer, phone]);
   const h2Ref = useRef<HTMLHeadingElement>(null);
   const settled = useRef(false);
   const asking = ask !== null;
@@ -308,7 +317,7 @@ function LessonView({ lesson, stepParam, view, progress, onVisit, courseOpen, on
         <button className="btn" type="button" onClick={player.back} disabled={idx === 0}><Icon name="left" />Back</button>
         <button className={`btn primary${cue ? " cue" : ""}`} type="button" onClick={ask ? acts.skip : player.next}><span>{ask ? "Show me" : idx >= last ? "Start over" : `Next: ${railName(idx + 1)}`}</span><Icon name={idx >= last ? "replay" : "right"} /></button>
       </div>
-      {offer && <PredictOffer onYes={acts.accept} onNo={acts.decline} />}
+      {offer && <PredictOffer onYes={afterOffer(acts.accept)} onNo={afterOffer(acts.decline)} />}
       {showKeys
         ? <p className="keys"><span className="kp"><Kbd>←</Kbd><Kbd>→</Kbd> step</span><span className="kp"><Kbd>Home</Kbd><Kbd>End</Kbd> ends</span><span className="kp"><Kbd>Space</Kbd> play</span><span className="kp"><Kbd>R</Kbd> reset</span><span className="kp"><Kbd>F</Kbd> show all</span></p>
         : <p className="keys-hint">Keys: see ? (How to use) in the top bar.</p>}
