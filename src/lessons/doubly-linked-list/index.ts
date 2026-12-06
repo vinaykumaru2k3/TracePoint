@@ -2,6 +2,7 @@ import { defineLesson, type MemoryView } from "../../engine/types";
 import { parseOps, type Op } from "../parseOps";
 import Scene from "./Scene";
 import { DLL_MAX, generateDll, type DllState } from "./generate";
+import { predictDll } from "./predict";
 import java from "./code/Main.java?raw";
 import python from "./code/main.py?raw";
 import cpp from "./code/main.cpp?raw";
@@ -37,6 +38,7 @@ export default defineLesson<Op[], DllState>({
     return r;
   },
   generate: generateDll,
+  predict: predictDll,
 
   Scene,
   legend: [{ cls: "s-active", label: "new node" }, { cls: "s-stale", label: "leaving" }, { cls: "s-default", label: "in the list" }],

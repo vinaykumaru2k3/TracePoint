@@ -72,6 +72,20 @@ import type { FsState } from "./fast-and-slow-pointers/generate";
 import type { ArrayState } from "./arrays/generate";
 import type { StringState } from "./strings/generate";
 import type { BigOState } from "./big-o-by-counting/generate";
+import sll from "./singly-linked-list";
+import dll from "./doubly-linked-list";
+import stack from "./stack";
+import queue from "./queue";
+import deque from "./deque";
+import chaining from "./hash-table-chaining";
+import openAddressing from "./open-addressing";
+import type { SllState } from "./singly-linked-list/generate";
+import type { DllState } from "./doubly-linked-list/generate";
+import type { StackState } from "./stack/generate";
+import type { QueueState } from "./queue/generate";
+import type { DequeState } from "./deque/generate";
+import type { ChainState } from "./hash-table-chaining/generate";
+import type { OaState } from "./open-addressing/generate";
 
 type AnyL = Parameters<typeof run>[0];
 
@@ -662,6 +676,106 @@ describe("row and search lesson predict helpers", () => {
       [linearSearch, "1 target 1"], [linearSearch, "1 target 2"], [binarySearch, "1 target 1"], [binarySearch, "1 target 2"],
       [twoPointers, "1 2 target 3"], [slidingWindow, "1 2 k 1"], [prefixSums, "1 2 query 0 0"], [twoSum, "1 2 target 2"],
       [fastSlow, "1 2"], [arrays, "append 1"], [strings, "aaa"], [bigO, "1 2"]
+    ] as const) {
+      expect(() => asks(lesson, text), `${lesson.id} ${text}`).not.toThrow();
+    }
+  });
+});
+
+describe("list, stack, queue and hash lesson predict helpers", () => {
+  it("the singly linked list names the one pointer the next step writes", () => {
+    for (const text of allTexts(sll)) {
+      const all = asks<SllState>(sll, text);
+      expect(all.length, text).toBeGreaterThan(0);
+      for (const { i, ask, steps } of all) {
+        const cur = steps[i].state, next = steps[i + 1].state, a = picked(ask);
+        const moved = next.nodes.filter((n) => cur.nodes.some((c) => c.id === n.id && c.next !== n.next)).map((n) => n.id);
+        if (a === "head" || a === "tail") {
+          expect(moved, `${text} ${i}`).toEqual([]);
+          expect(cur[a] !== next[a], `${text} ${i}`).toBe(true);
+        } else {
+          expect(moved.length, `${text} ${i}`).toBe(1);
+          const id = moved[0];
+          if (a === "the new node's next") expect(cur.nodes.find((c) => c.id === id)?.lift, `${text} ${i}`).toBe(true);
+          if (a === "the old tail's next") expect(id, `${text} ${i}`).toBe(cur.tail);
+          if (a === "the previous node's next") expect(id, `${text} ${i}`).toBe(cur.prev);
+        }
+      }
+    }
+  });
+
+  it("the doubly linked list names the one link or end the next step writes", () => {
+    for (const text of allTexts(dll)) {
+      const all = asks<DllState>(dll, text);
+      expect(all.length, text).toBeGreaterThan(0);
+      for (const { i, ask, steps } of all) {
+        const cur = steps[i].state, next = steps[i + 1].state, a = picked(ask);
+        if (a === "head" || a === "tail") {
+          expect(next.active, `${text} ${i}`).toEqual([]);
+          expect(cur[a] !== next[a], `${text} ${i}`).toBe(true);
+          continue;
+        }
+        expect(next.active.length, `${text} ${i}`).toBe(1);
+        const [id, field] = next.active[0].split(":"), n = Number(id);
+        expect(a.endsWith(field), `${text} ${i}`).toBe(true);
+        const was = cur.nodes.find((c) => c.id === n);
+        if (a.startsWith("the new node's")) expect(was?.lift, `${text} ${i}`).toBe(true);
+        if (a === "the old head's prev") expect(n, `${text} ${i}`).toBe(cur.head);
+        if (a === "the old tail's next") expect(n, `${text} ${i}`).toBe(cur.tail);
+        if (a === "the new head's prev") expect(n, `${text} ${i}`).toBe(next.head);
+        if (a === "the new tail's next") expect(n, `${text} ${i}`).toBe(next.tail);
+      }
+    }
+  });
+
+  it("stack, queue and deque answer with the value at the end the op works on", () => {
+    for (const text of allTexts(stack)) {
+      for (const { i, ask, steps } of asks<StackState>(stack, text)) {
+        const items = steps[i].state.items;
+        expect(Number(picked(ask)), `${text} ${i}`).toBe(items[items.length - 1].v);
+        expect(picked(ask), `${text} ${i}`).toBe(steps[i + 1].ret);
+      }
+    }
+    for (const text of allTexts(queue)) {
+      for (const { i, ask, steps } of asks<QueueState>(queue, text)) {
+        expect(Number(picked(ask)), `${text} ${i}`).toBe(steps[i].state.items[0].v);
+        expect(picked(ask), `${text} ${i}`).toBe(steps[i + 1].ret);
+      }
+    }
+    for (const text of allTexts(deque)) {
+      for (const { i, ask, steps } of asks<DequeState>(deque, text)) {
+        const items = steps[i].state.items, op = steps[i + 1].op!.toLowerCase();
+        expect(Number(picked(ask)), `${text} ${i}`).toBe(op.includes("front") ? items[0].v : items[items.length - 1].v);
+        expect(picked(ask), `${text} ${i}`).toBe(steps[i + 1].ret);
+      }
+    }
+  });
+
+  it("hash tables answer with key % m, the bucket or slot the op then works in", () => {
+    for (const text of allTexts(chaining)) {
+      const all = asks<ChainState>(chaining, text);
+      expect(all.length, text).toBeGreaterThan(0);
+      for (const { i, ask, steps } of all) {
+        const key = Number(/\((\d+)\)/.exec(steps[i + 1].op!)![1]);
+        expect(Number(picked(ask)), `${text} ${i}`).toBe(key % 5);
+        expect(Number(picked(ask)), `${text} ${i}`).toBe(steps[i + 1].state.bucket);
+      }
+    }
+    for (const text of allTexts(openAddressing)) {
+      const all = asks<OaState>(openAddressing, text);
+      expect(all.length, text).toBeGreaterThan(0);
+      for (const { i, ask, steps } of all) {
+        const key = Number(/\((\d+)\)/.exec(steps[i + 1].op!)![1]);
+        expect(Number(picked(ask)), `${text} ${i}`).toBe(key % steps[i].state.slots.length);
+        expect(Number(picked(ask)), `${text} ${i}`).toBe(steps[i + 1].state.home);
+      }
+    }
+  });
+
+  it("every list, stack, queue and hash lesson survives its smallest inputs", () => {
+    for (const [lesson, text] of [
+      [sll, "addlast 1"], [sll, "delete 1"], [dll, "addfirst 1"], [dll, "removelast"], [stack, "push 1"], [stack, "pop"],
+      [queue, "offer 1"], [queue, "poll"], [deque, "pushfront 1"], [deque, "popback"], [chaining, "add 1"], [openAddressing, "add 1"]
     ] as const) {
       expect(() => asks(lesson, text), `${lesson.id} ${text}`).not.toThrow();
     }

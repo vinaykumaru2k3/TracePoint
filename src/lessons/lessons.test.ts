@@ -19,7 +19,8 @@ const READY = new Set([
   "representations", "bfs", "dfs", "topological-sort", "dijkstra", "union-find", "kruskal-and-prim",
   "tree-traversals", "bst", "avl-rotations", "binary-heap", "heap-sort", "trie", "autocomplete", "segment-tree",
   "linear-search", "binary-search", "two-pointers", "sliding-window", "prefix-sums", "frequency-map-and-two-sum",
-  "fast-and-slow-pointers", "arrays", "strings", "big-o-by-counting"
+  "fast-and-slow-pointers", "arrays", "strings", "big-o-by-counting",
+  "singly-linked-list", "doubly-linked-list", "stack", "queue", "deque", "hash-table-chaining", "open-addressing"
 ]);
 /** Lessons whose predict questions are not written yet: the coverage checks skip them. Removed in 2c. */
 export const PENDING = new Set(LESSONS.map((l) => l.id).filter((id) => !READY.has(id)));

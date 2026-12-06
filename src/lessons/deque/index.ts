@@ -2,6 +2,7 @@ import { defineLesson, type MemoryView } from "../../engine/types";
 import { parseOps, type Op } from "../parseOps";
 import Scene from "./Scene";
 import { generateDeque, type DequeState } from "./generate";
+import { predictDeque } from "./predict";
 import java from "./code/Main.java?raw";
 import python from "./code/main.py?raw";
 import cpp from "./code/main.cpp?raw";
@@ -32,6 +33,7 @@ export default defineLesson<Op[], DequeState>({
   ],
   parse: (text) => parseOps(text, ["pushfront", "pushback"], ["popfront", "popback"], ALIASES),
   generate: generateDeque,
+  predict: predictDeque,
 
   Scene,
   legend: [{ cls: "s-active", label: "just added" }, { cls: "s-visited", label: "slot touched" }, { cls: "s-default", label: "waiting" }],

@@ -2,6 +2,7 @@ import { defineLesson, toneOf, type MemoryView } from "../../engine/types";
 import { parseOps, type Op } from "../parseOps";
 import Scene from "./Scene";
 import { SLL_MAX, generateSll, type SllState } from "./generate";
+import { predictSll } from "./predict";
 import java from "./code/Main.java?raw";
 import python from "./code/main.py?raw";
 import cpp from "./code/main.cpp?raw";
@@ -36,6 +37,7 @@ export default defineLesson<Op[], SllState>({
     return r;
   },
   generate: generateSll,
+  predict: predictSll,
 
   Scene,
   legend: [{ cls: "s-active", label: "new node" }, { cls: "s-compare", label: "cur" }, { cls: "s-found", label: "match" }, { cls: "s-stale", label: "unlinked" }],

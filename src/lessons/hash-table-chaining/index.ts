@@ -2,6 +2,7 @@ import { defineLesson, toneOf, type MemoryView } from "../../engine/types";
 import { parseOps, type Op } from "../parseOps";
 import Scene from "./Scene";
 import { BUCKETS, CHAIN_MAX, generateChaining, type ChainState } from "./generate";
+import { predictChaining } from "./predict";
 import java from "./code/Main.java?raw";
 import python from "./code/main.py?raw";
 import cpp from "./code/main.cpp?raw";
@@ -44,6 +45,7 @@ export default defineLesson<Op[], ChainState>({
     return r;
   },
   generate: generateChaining,
+  predict: predictChaining,
 
   Scene,
   legend: [{ cls: "s-visited", label: "bucket" }, { cls: "s-compare", label: "comparing" }, { cls: "s-found", label: "match" }, { cls: "s-active", label: "added" }],
