@@ -3,6 +3,8 @@ import { useCallback, useEffect, useState } from "react";
 export const TIP_KEY = "tracepoint-tip-seen";
 export const INTRO_KEY = "tracepoint-intro-hidden";
 export const KEYS_SEEN_KEY = "tracepoint-keys-seen";
+export const PREDICT_KEY = "tracepoint-predict";
+export const PREDICT_OFFERED_KEY = "tracepoint-predict-offered";
 const FLAG_EVENT = "tracepoint-flag";
 
 /** A remembered yes/no in localStorage: "1" is true, "0" is false, anything else (or a throw) is the fallback. */
@@ -23,9 +25,9 @@ function announce(key: string, value: boolean) {
   window.dispatchEvent(new CustomEvent(FLAG_EVENT, { detail: { key, value } }));
 }
 
-/** Shows the first-visit tips again: the key legend, the trace tip and the home intro (its flag is "hidden", so "0" shows it). */
+/** Shows the first-visit tips again: the key legend, the trace tip and the home intro (its flag is "hidden", so "0" shows it), and the one-time predict offer. The predict switch itself is a choice, so it stays. */
 export function resetTips(): void {
-  for (const key of [KEYS_SEEN_KEY, TIP_KEY, INTRO_KEY]) { writeFlag(key, false); announce(key, false); }
+  for (const key of [KEYS_SEEN_KEY, TIP_KEY, INTRO_KEY, PREDICT_OFFERED_KEY]) { writeFlag(key, false); announce(key, false); }
 }
 
 export function useStoredFlag(key: string, fallback: boolean): [boolean, (v: boolean) => void] {
