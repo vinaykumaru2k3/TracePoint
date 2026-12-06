@@ -410,11 +410,15 @@ describe("treekit predict helpers", () => {
   });
 
   it("avl names the rotations the generator then performs", () => {
-    const want: Record<string, string[]> = { "No rotation": [], "(LL)": ["rotateRight"], "(RR)": ["rotateLeft"], "(LR)": ["rotateLeft", "rotateRight"], "(RL)": ["rotateRight", "rotateLeft"] };
+    const want: Record<string, string[]> = { "No rotation": [], LL: ["rotateRight"], RR: ["rotateLeft"], LR: ["rotateLeft", "rotateRight"], RL: ["rotateRight", "rotateLeft"] };
+    const options = new Set<string>();
     const seen = new Set<string>();
     for (const text of allTexts(avl)) {
       for (const { i, ask, steps } of asks<AvlState>(avl, text)) {
-        const a = picked(ask), key = a === "No rotation" ? a : a.slice(-4);
+        const a = picked(ask);
+        options.add(ask.options.join("|"));
+        // The double option covers LR and RL, so the why names the case.
+        const key = a === "No rotation" ? a : (a.endsWith("(LL)") ? "LL" : a.endsWith("(RR)") ? "RR" : ask.why.match(/the (LR|RL) case/)![1]);
         seen.add(key);
         const rots: string[] = [];
         // i + 1 attaches the leaf, i + 2 checks the balance, and any rotations follow.
@@ -423,7 +427,9 @@ describe("treekit predict helpers", () => {
         expect(steps[i + 2].state.cases.length > steps[i].state.cases.length, `${text} ${i}`).toBe(key !== "No rotation");
       }
     }
-    expect([...seen].sort()).toEqual(["(LL)", "(LR)", "(RL)", "(RR)", "No rotation"]);
+    expect([...seen].sort()).toEqual(["LL", "LR", "No rotation", "RL", "RR"]);
+    // The option set never varies with the answer, so it cannot give the case away.
+    expect(options.size).toBe(1);
   });
 
   it("traversals answer with the node the next step writes", () => {

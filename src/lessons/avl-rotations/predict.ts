@@ -5,11 +5,13 @@ import { childrenOf } from "../treekit";
 import type { AvlState, Case } from "./generate";
 
 const NONE = "No rotation";
+const DOUBLE = "Double rotation (child first, then top)";
+/** The option set is fixed: it never depends on the answer. The two double cases share one option and the why names which. */
 const LABEL: Record<Case, string> = {
   LL: "Rotate right at the top (LL)",
   RR: "Rotate left at the top (RR)",
-  LR: "Left at the child, then right (LR)",
-  RL: "Right at the child, then left (RL)"
+  LR: DOUBLE,
+  RL: DOUBLE
 };
 
 /**
@@ -36,8 +38,7 @@ export function predictAvl(steps: Step<AvlState>[], i: number): Ask | null {
       truth = heavy === "left" ? (went === "left" ? "LL" : "LR") : (went === "right" ? "RR" : "RL");
       why = `${z.v} reaches ${z.tag?.slice(3)}, its ${heavy} side is heavy, and ${v} went ${went} of ${child.v}: the ${truth} case.`;
     }
-    const cases: Case[] = truth === "RL" ? ["LL", "RR", "RL"] : ["LL", "RR", "LR"];
     return makeAsk(`${v} is about to attach as a leaf. What fix does the tree need?`,
-      [NONE, ...cases.map((c) => LABEL[c])], truth ? LABEL[truth] : NONE, why);
+      [NONE, LABEL.LL, LABEL.RR, DOUBLE], truth ? LABEL[truth] : NONE, why);
   });
 }
