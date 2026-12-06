@@ -5,6 +5,9 @@ import { readFileSync } from "node:fs";
 import { MemoryRouter } from "react-router-dom";
 import { CURRICULUM } from "../curriculum";
 import CourseSidebar from "./CourseSidebar";
+import { AppRoutes } from "./App";
+import { LESSONS } from "../lessons";
+import { clearLessons, primeLessons } from "../lessons/load";
 
 describe("folder colours", () => {
   it("gives every section its own --sec-NN token", () => {
@@ -59,3 +62,19 @@ describe("explorer check mark", () => {
   });
 });
 
+describe("explorer check mark on other pages", () => {
+  const checks = { arrays: { right: 3, total: 5 } };
+  const at = (path: string) => renderToStaticMarkup(
+    <MemoryRouter initialEntries={[path]}><AppRoutes progress={{}} onVisit={() => {}} courseOpen={false} onCloseCourse={() => {}} checks={checks} /></MemoryRouter>);
+  it("keeps the mark while a lesson chunk loads", () => {
+    clearLessons();
+    try {
+      const html = at("/arrays/learn");
+      expect(html).toContain('aria-busy="true"');
+      expect(html).toContain('<small class="check-tag" aria-hidden="true">3/5</small>');
+    } finally { primeLessons(LESSONS); }
+  });
+  it("keeps the mark on a folder guide", () => {
+    expect(at("/guide/foundations")).toContain('<small class="check-tag" aria-hidden="true">3/5</small>');
+  });
+});

@@ -65,7 +65,7 @@ export default function LessonPage(props: Props) {
 /** The page frame while a lesson's chunk loads: the course tree stays, and the centre holds the stage's height, so nothing jumps when the lesson arrives. */
 function LoadingFrame({ id, title, view, progress, checks, courseOpen, onCloseCourse, explorer, onExplorer }: Props & { id: string; title: string }) {
   const narrow = useMedia(NARROW);
-  const sidebar = <CourseSidebar currentId={id} currentIdx={0} progress={progress} />;
+  const sidebar = <CourseSidebar currentId={id} currentIdx={0} progress={progress} checks={checks} />;
   const busy = <main className="lesson-loading card" aria-busy="true" aria-label={`Loading ${title}`} />;
   if (narrow) {
     return <div className="page flow"><CourseDrawer open={courseOpen} onClose={onCloseCourse}>{sidebar}</CourseDrawer>{busy}</div>;
