@@ -137,6 +137,10 @@ describe("check across lessons", () => {
     expect(b.options[b.answer]).toBe("`a[top - 1]`");
     expect(b.why).toBe(pitfall);
   });
+  it("sets theory.bug exactly when a pitfall has a struck span", () => {
+    const off = LESSONS.filter((l) => Boolean(l.theory.bug) !== l.theory.pitfalls.some((p) => struckSpans(p).length > 0)).map((l) => l.id);
+    expect(off).toEqual([]);
+  });
   it("finds struck spans", () => {
     expect(struckSpans("a ~~`x`~~ b ~~y~~")).toEqual(["`x`", "y"]);
   });

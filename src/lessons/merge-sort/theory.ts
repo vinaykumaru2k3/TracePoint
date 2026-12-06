@@ -39,7 +39,8 @@ const theory: LessonTheory = {
     "Using ~~`<`~~ instead of `<=` in the merge. On a tie it takes the right head, and the sort is no longer stable.",
     "Forgetting to copy the leftover values when one half runs out. They are lost from the result.",
     "Making a new buffer in every merge, as this lesson does for clarity, costs extra time. Faster versions make one buffer of size n and reuse it."
-  ]
+  ],
+  bug: { ask: "The merge takes the left head `a[i]` when `a[i] OP a[j]` holds. Which `OP` keeps the sort stable?", right: "`<=`", wrong: "`<`" }
 };
 
 export default theory;

@@ -34,10 +34,11 @@ const theory: LessonTheory = {
     "Connected A D finds root A twice and says true. Connected A F finds roots A and E and says false."
   ],
   pitfalls: [
-    "Hanging ~~one item~~ under another instead of one root under another. The groups then split apart in the tree.",
+    "Hanging ~~any item~~ under another instead of one root under another. The groups then split apart in the tree.",
     "Comparing parents instead of roots. Two items in one group can have different parents.",
     "Skipping both tricks. Without union by size or compression, a chain of unions makes every find cost O(n)."
-  ]
+  ],
+  bug: { ask: "When union-find merges two groups, which node of one group is hung under the other group's root?", right: "its root", wrong: "any item" }
 };
 
 export default theory;

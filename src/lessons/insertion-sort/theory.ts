@@ -39,7 +39,8 @@ const theory: LessonTheory = {
     "Overwriting the key. Save `a[i]` in `key` before shifting, or the first shift destroys it.",
     "Testing ~~`a[j] >= key`~~. Equal values then shift past each other, and the sort is no longer stable.",
     "Forgetting the `j >= 0` check. A key smaller than everything walks off the front of the array."
-  ]
+  ],
+  bug: { ask: "Insertion sort shifts `a[j]` one slot right while a test holds. Which test keeps the ascending sort stable?", right: "`a[j] > key`", wrong: "`a[j] >= key`" }
 };
 
 export default theory;

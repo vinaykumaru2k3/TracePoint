@@ -41,7 +41,8 @@ const theory: LessonTheory = {
     "Reusing an item. Always read from the row above, ~~dp[i][w - weight]~~. Reading the same row would let an item be taken again, which is a different problem.",
     "Forgetting the copy. When the item is not taken, dp[i][w] still needs the value from dp[i-1][w], or the cell stays 0.",
     "Returning a corner other than the last. The answer is dp[n][cap], the full bag and every item considered."
-  ]
+  ],
+  bug: { ask: "In 0/1 knapsack, each item is taken at most once. When row i takes its item, which cell does it read?", right: "dp[i-1][w - weight]", wrong: "dp[i][w - weight]" }
 };
 
 export default theory;

@@ -38,7 +38,8 @@ const theory: LessonTheory = {
     "Checking for a loop by ~~asking whether both ends were seen~~. Two seen nodes can be in separate pieces. Compare their union-find roots.",
     "Expecting one tree from a graph in pieces. Kruskal returns a forest, one tree per piece, and Prim spans only its start's piece.",
     "Confusing it with shortest paths. The tree minimises the total, not the distance from any one node."
-  ]
+  ],
+  bug: { ask: "Kruskal's algorithm skips an edge that would close a loop. How should it test the edge's two ends?", right: "comparing their union-find roots", wrong: "asking whether both ends were seen" }
 };
 
 export default theory;
