@@ -8,10 +8,61 @@ import { generateEdit } from "./edit-distance/generate";
 import { generateLcs } from "./lcs/generate";
 import { generateKnapsack } from "./knapsack/generate";
 import { generateCoinChange } from "./coin-change/generate";
+import { askCount, OPTION_MAX, predictAt } from "../engine/ask";
+import { checkText } from "../theory/check";
+import { run } from "./testkit";
+
+/** Lessons whose predict questions are written. Removed in 2c. */
+const READY = new Set([
+  "bubble-sort", "selection-sort", "insertion-sort", "merge-sort", "quick-sort", "counting-sort"
+]);
+/** Lessons whose predict questions are not written yet: the coverage checks skip them. Removed in 2c. */
+export const PENDING = new Set(LESSONS.map((l) => l.id).filter((id) => !READY.has(id)));
 
 describe.each(LESSONS.map((l) => [l.id, l] as const))("lesson %s", (_id, lesson) => {
   const texts = [lesson.defaultText, ...lesson.presets.map((p) => p.text)];
   const code = parseAll(lesson.code);
+  const pending = PENDING.has(lesson.id);
+
+  it.skipIf(pending)("asks at least two questions on its default run", () => {
+    expect(askCount(lesson, run(lesson, lesson.defaultText))).toBeGreaterThanOrEqual(2);
+  });
+
+  it.skipIf(pending)("keeps every question valid on every preset", () => {
+    for (const t of texts) {
+      const steps = run(lesson, t);
+      steps.forEach((_, i) => {
+        const ask = predictAt(lesson, steps, i);
+        if (!ask) return;
+        const at = `${t} / ${i}`;
+        expect(ask.options.length, at).toBeGreaterThanOrEqual(2);
+        expect(ask.options.length, at).toBeLessThanOrEqual(4);
+        for (const o of ask.options) expect(o.length, `${at}: ${o}`).toBeLessThanOrEqual(OPTION_MAX);
+        expect(ask.answer, at).toBeGreaterThanOrEqual(0);
+        expect(ask.answer, at).toBeLessThan(ask.options.length);
+        expect(new Set(ask.options).size, at).toBe(ask.options.length);
+        expect(checkText(ask.q, `${at} q`, new Set()), ask.q).toEqual([]);
+        expect(checkText(ask.why, `${at} why`, new Set()), ask.why).toEqual([]);
+        for (const o of ask.options) expect(checkText(o, `${at} option`, new Set()), o).toEqual([]);
+        expect(steps[i + 1].kind, at).not.toBe("recap");
+      });
+    }
+  });
+
+  it.skipIf(pending)("does not always put the answer in the same slot", () => {
+    const slots = new Set<number>();
+    for (const t of texts) {
+      const steps = run(lesson, t);
+      steps.forEach((_, i) => { const ask = predictAt(lesson, steps, i); if (ask) slots.add(ask.answer); });
+    }
+    expect(slots.size).toBeGreaterThanOrEqual(2);
+  });
+
+  it.skipIf(pending)("survives its smallest input", () => {
+    const shortest = texts.reduce((a, b) => (b.length < a.length ? b : a));
+    const steps = run(lesson, shortest);
+    expect(() => steps.forEach((_, i) => predictAt(lesson, steps, i))).not.toThrow();
+  });
 
   it("parses its default input and presets", () => {
     for (const t of texts) expect(lesson.parse(t).ok, t).toBe(true);

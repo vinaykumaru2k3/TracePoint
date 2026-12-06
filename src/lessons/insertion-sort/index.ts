@@ -3,6 +3,7 @@ import type { NumsInput } from "../parseOps";
 import SortScene from "../SortScene";
 import { parseSort, sortMemory, sortMetrics, type SortState } from "../sortkit";
 import { generateInsertion } from "./generate";
+import { predictInsertion } from "./predict";
 import java from "./code/Main.java?raw";
 import python from "./code/main.py?raw";
 import cpp from "./code/main.cpp?raw";
@@ -25,6 +26,7 @@ export default defineLesson<NumsInput, SortState>({
   ],
   parse: (text) => parseSort(text),
   generate: generateInsertion,
+  predict: predictInsertion,
 
   Scene: SortScene,
   legend: [{ cls: "s-compare", label: "comparing" }, { cls: "s-active", label: "moved" }, { cls: "s-stale", label: "gap" }, { cls: "s-found", label: "sorted" }],

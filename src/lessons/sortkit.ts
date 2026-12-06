@@ -1,8 +1,9 @@
-import type { Metric, MemoryView, ParseResult, Step } from "../engine/types";
+import type { Ask, Metric, MemoryView, ParseResult, Step } from "../engine/types";
 import { toneOf } from "../engine/types";
 import type { BlockState } from "../iso/IsoBlock";
 import type { RowPointer } from "../iso/CellRow";
 import { parseNums, type NumsInput } from "./parseOps";
+import { pickValue } from "./askkit";
 
 /** One snapshot shared by every sort lesson. `null` in `a` is a lifted cell (insertion sort's key). */
 export interface SortState {
@@ -83,4 +84,32 @@ export class SortTrace {
     this.push({ kind: "recap", op: null, anchors: [], notes: {}, title: "What happened", idea, text: recap });
     return this.steps;
   }
+}
+
+/* Predict helpers. Each reads its truth from the next step's state, never from its text. */
+
+/** The index a pointer flag points at, or undefined when the step has no such flag. */
+export const ptrAt = (s: SortState, label: string): number | undefined => s.ptrs.find((p) => p.label === label)?.at;
+
+/** The one value that lands in its final place between two steps: a cell newly in `done`, or else an aux cell newly written. */
+export function placed(cur: SortState, next: SortState): { row: "a" | "aux"; at: number; v: number } | null {
+  const fresh = next.done.filter((k) => !cur.done.includes(k));
+  if (fresh.length === 1) {
+    const v = next.a[fresh[0]];
+    return v === null ? null : { row: "a", at: fresh[0], v };
+  }
+  if (fresh.length || !next.aux) return null;
+  const wrote = next.aux.map((v, k) => (v !== null && (cur.aux?.[k] ?? null) === null ? k : -1)).filter((k) => k >= 0);
+  if (wrote.length !== 1) return null;
+  return { row: "aux", at: wrote[0], v: next.aux[wrote[0]] as number };
+}
+
+/** "Which value is placed next?": the placed value plus up to 3 others from `pool`. Null when nothing single is placed. */
+export function placedAsk(
+  cur: Step<SortState>, next: Step<SortState>,
+  build: (p: { row: "a" | "aux"; at: number; v: number }) => { q: string; pool: number[]; why: string } | null
+): Ask | null {
+  const p = placed(cur.state, next.state);
+  const b = p && build(p);
+  return p && b ? pickValue(b.q, p.v, b.pool, b.why) : null;
 }
