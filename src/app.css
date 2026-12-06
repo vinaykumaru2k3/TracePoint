@@ -536,15 +536,15 @@ button.opt:hover { background: var(--surface-2); }
   .explain .say { font-size: 14px; line-height: 1.55; }
   .idea, .ask, .verdict { font-size: 14px; line-height: 1.55; }
   .stage-ctl { margin-left: 0; gap: 4px; }
-  /* the widest speed label (Speed 0.5×) is reserved, so the four controls share the row with slack */
+  /* the widest speed label (Speed 0.5×) is reserved, so the five controls share the row */
   .stage-ctl .btn.sm { padding-inline: 8px; }
   .stage-ctl .btn.speed { min-inline-size: 90px; }
-  .stage-ctl .play { min-inline-size: 84px; padding-inline: 10px; }
+  .stage-ctl .play { min-inline-size: 44px; padding-inline: 10px; }
   .stage-ctl .zoom .icon { display: none; }
-  /* Predict and Reset go icon-only (their names stay for screen readers), so the controls keep one row */
+  /* Predict, Reset and Play go icon-only (their names stay for screen readers), so the controls keep one row */
   .stage-ctl .reset .icon { display: inline-block; }
   .stage-ctl .predict-tgl, .stage-ctl .reset { padding-inline: 8px; }
-  .stage-ctl .predict-tgl .lbl, .stage-ctl .reset .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .stage-ctl .predict-tgl .lbl, .stage-ctl .reset .lbl, .stage-ctl .play .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   /* the question sits last in the explanation, directly above the step bar */
   .flow-main .explain .ask { order: 1; }
   .flow-main .explain .pane-title, .flow-main .explain .nav, .flow-main .explain .keys, .flow-main .explain .keys-hint, .flow-main .explain > .head { display: none; }
