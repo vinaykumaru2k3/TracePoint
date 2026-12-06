@@ -35,6 +35,23 @@ import type { TopoState } from "./topological-sort/generate";
 import type { DijkstraState } from "./dijkstra/generate";
 import type { UfState } from "./union-find/generate";
 import type { MstState } from "./kruskal-and-prim/generate";
+import { activeNode, childrenOf, stripAt, trieFind, type TreeState } from "./treekit";
+import traversals from "./tree-traversals";
+import bst from "./bst";
+import avl from "./avl-rotations";
+import heap from "./binary-heap";
+import heapSort from "./heap-sort";
+import trie from "./trie";
+import autocomplete from "./autocomplete";
+import segment from "./segment-tree";
+import type { TravState } from "./tree-traversals/generate";
+import type { BstState } from "./bst/generate";
+import type { AvlState } from "./avl-rotations/generate";
+import type { HeapState } from "./binary-heap/generate";
+import type { HsState } from "./heap-sort/generate";
+import type { TrieState } from "./trie/generate";
+import type { AcState } from "./autocomplete/generate";
+import type { SegState } from "./segment-tree/generate";
 
 type AnyL = Parameters<typeof run>[0];
 
@@ -345,6 +362,146 @@ describe("graphkit predict helpers", () => {
 
   it("every graph lesson survives its smallest inputs", () => {
     for (const [lesson, text] of [[representations, "A-B"], [bfs, "A"], [bfs, "A-B"], [dfs, "A"], [topo, "A-B"], [dijkstra, "A-B 0"], [unionFind, "find A"], [unionFind, "union A B"], [mst, "A-B 1"]] as const) {
+      expect(() => asks(lesson, text), `${lesson.id} ${text}`).not.toThrow();
+    }
+  });
+});
+
+describe("treekit predict helpers", () => {
+  const tiny: TreeState = {
+    nodes: [
+      { id: 1, v: "", col: 2, depth: 0 }, { id: 2, v: "c", col: 0, depth: 1, state: "active" },
+      { id: 3, v: "d", col: 4, depth: 1 }, { id: 4, v: "a", col: 0, depth: 2 }
+    ],
+    edges: [{ from: 1, to: 3 }, { from: 1, to: 2 }, { from: 2, to: 4 }],
+    ptrs: [], frame: { c0: 0, c1: 4, depth: 2 },
+    strip: { name: "w", tiles: [], ptrs: [{ at: 1, label: "c" }] }
+  };
+  it("reads the active node, children left to right, strip flags and trie paths", () => {
+    expect(activeNode(tiny)!.id).toBe(2);
+    expect(childrenOf(tiny, 1).map((n) => n.id)).toEqual([2, 3]);
+    expect(stripAt(tiny, "c")).toBe(1);
+    expect(stripAt(tiny, "i")).toBeUndefined();
+    expect(trieFind(tiny, "ca")!.id).toBe(4);
+    expect(trieFind(tiny, "")!.id).toBe(1);
+    expect(trieFind(tiny, "cx")).toBeUndefined();
+  });
+
+  it("bst: Go left or right matches the key against the node it is compared with, and the walk goes that way", () => {
+    for (const text of allTexts(bst)) {
+      for (const { i, ask, steps } of asks<BstState>(bst, text)) {
+        const next = steps[i + 1], x = activeNode(next.state)!;
+        const v = Number(/\((-?\d+)\)/.exec(next.op!)![1]);
+        expect(picked(ask), `${text} ${i}`).toBe(v < Number(x.v) ? "Left" : "Right");
+        const after = steps[i + 2];
+        if (next.kind === "check" && after.op === next.op) {
+          const went = childrenOf(after.state, x.id).filter((k) => k.state !== undefined);
+          expect(went.length, `${text} ${i}`).toBe(1);
+          // Columns shift as the tree grows, so compare inside the later drawing.
+          const xs = after.state.nodes.find((n) => n.id === x.id)!;
+          expect(picked(ask), `${text} ${i}`).toBe(went[0].col < xs.col ? "Left" : "Right");
+        }
+      }
+    }
+    // The brief's example: inserting 30 under 50 goes left.
+    const first = asks<BstState>(bst, "insert 50, insert 30")[0];
+    expect(first.ask.q).toContain("compares 30 with 50");
+    expect(picked(first.ask)).toBe("Left");
+  });
+
+  it("avl names the rotations the generator then performs", () => {
+    const want: Record<string, string[]> = { "No rotation": [], "(LL)": ["rotateRight"], "(RR)": ["rotateLeft"], "(LR)": ["rotateLeft", "rotateRight"], "(RL)": ["rotateRight", "rotateLeft"] };
+    const seen = new Set<string>();
+    for (const text of allTexts(avl)) {
+      for (const { i, ask, steps } of asks<AvlState>(avl, text)) {
+        const a = picked(ask), key = a === "No rotation" ? a : a.slice(-4);
+        seen.add(key);
+        const rots: string[] = [];
+        // i + 1 attaches the leaf, i + 2 checks the balance, and any rotations follow.
+        for (let k = i + 3; k < steps.length && steps[k].op?.startsWith("rotate"); k++) rots.push(steps[k].op!.replace(/\(.*$/, ""));
+        expect(rots, `${text} ${i}`).toEqual(want[key]);
+        expect(steps[i + 2].state.cases.length > steps[i].state.cases.length, `${text} ${i}`).toBe(key !== "No rotation");
+      }
+    }
+    expect([...seen].sort()).toEqual(["(LL)", "(LR)", "(RL)", "(RR)", "No rotation"]);
+  });
+
+  it("traversals answer with the node the next step writes", () => {
+    for (const text of allTexts(traversals)) {
+      for (const { i, ask, steps } of asks<TravState>(traversals, text)) {
+        const next = steps[i + 1];
+        expect(Number(picked(ask)), `${text} ${i}`).toBe(next.state.out[next.state.out.length - 1]);
+        expect(activeNode(next.state)!.v, `${text} ${i}`).toBe(Number(picked(ask)));
+      }
+    }
+  });
+
+  it("binary heap and heap sort answer Yes exactly when the next step swaps", () => {
+    for (const text of allTexts(heap)) {
+      for (const { i, ask, steps } of asks<HeapState>(heap, text)) expect(picked(ask) === "Yes", `${text} ${i}`).toBe(steps[i + 1].kind === "move");
+    }
+    for (const text of allTexts(heapSort)) {
+      for (const { i, ask, steps } of asks<HsState>(heapSort, text)) {
+        expect(picked(ask) === "Yes", `${text} ${i}`).toBe(steps[i + 1].kind === "move");
+        expect(picked(ask) === "Yes", `${text} ${i}`).toBe(steps[i + 1].state.swaps === steps[i].state.swaps + 1);
+      }
+    }
+  });
+
+  it("trie answers child questions from the tree drawn before, and search from the end flag", () => {
+    let finals = 0;
+    for (const text of [...allTexts(trie), "insert abc, insert def, search abc", "insert abc, insert dexy, search ab"]) {
+      for (const { i, ask, steps } of asks<TrieState>(trie, text)) {
+        const next = steps[i + 1], a = picked(ask) === "Yes";
+        const child = /reads "(\w)"\. Does (?:the root|the node for "(\w*)")/.exec(ask.q);
+        if (child) expect(a, `${text} ${i}`).toBe(trieFind(steps[i].state, (child[2] ?? "") + child[1]) !== undefined);
+        else { finals++; expect(a, `${text} ${i}`).toBe(next.kind === "found"); }
+      }
+    }
+    expect(finals).toBe(2);
+  });
+
+  it("autocomplete counts new nodes, follows the walk, and collects in letter order", () => {
+    for (const text of allTexts(autocomplete)) {
+      for (const { i, ask, steps } of asks<AcState>(autocomplete, text)) {
+        const cur = steps[i], next = steps[i + 1], a = picked(ask);
+        if (ask.q.includes("new nodes")) expect(Number(a), `${text} ${i}`).toBe(next.state.size - cur.state.size);
+        else if (a === "Yes" || a === "No") expect(a === "Yes", `${text} ${i}`).toBe(next.kind !== "empty");
+        else {
+          expect(a, `${text} ${i}`).toBe(next.state.out[next.state.out.length - 1]);
+          const left = next.state.nodes.flatMap((n) => (n.tag?.startsWith(next.state.prefix) && !cur.state.out.includes(n.tag) ? [n.tag] : [])).sort();
+          expect(a, `${text} ${i}`).toBe(left[0]);
+        }
+      }
+    }
+  });
+
+  it("segment tree takes, skips or splits by the ranges, and sums the two halves", () => {
+    for (const text of allTexts(segment)) {
+      for (const { i, ask, steps } of asks<SegState>(segment, text)) {
+        const next = steps[i + 1], a = picked(ask);
+        const visit = /^visit (\d+)\.\.(\d+)$/.exec(next.op!);
+        if (visit) {
+          const l = Number(visit[1]), r = Number(visit[2]), ql = stripAt(next.state, "l")!, qr = stripAt(next.state, "r")!;
+          const want = ql <= l && r <= qr ? "Take its sum whole" : qr < l || r < ql ? "Skip it: no overlap" : "Split into both halves";
+          expect(a, `${text} ${i}`).toBe(want);
+          expect(a === "Split into both halves", `${text} ${i}`).toBe(next.kind === "move");
+        } else {
+          const x = next.state.nodes.find((n) => n.state === "active")!;
+          const sum = childrenOf(next.state, x.id).reduce((t, k) => t + Number(k.v), 0);
+          expect(Number(a), `${text} ${i}`).toBe(x.v);
+          expect(Number(a), `${text} ${i}`).toBe(sum);
+        }
+      }
+    }
+  });
+
+  it("every tree lesson survives its smallest inputs", () => {
+    for (const [lesson, text] of [
+      [traversals, "7"], [bst, "insert 1"], [bst, "search 1"], [bst, "delete 1"], [avl, "1"], [avl, "1 1"],
+      [heap, "pop"], [heap, "push 1"], [heapSort, "1 2"], [trie, "insert a"], [trie, "search a"],
+      [autocomplete, "a, prefix a"], [autocomplete, "a, prefix b"], [segment, "array 7, query 0 0"]
+    ] as const) {
       expect(() => asks(lesson, text), `${lesson.id} ${text}`).not.toThrow();
     }
   });

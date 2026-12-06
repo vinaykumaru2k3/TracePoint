@@ -2,6 +2,7 @@ import { defineLesson, toneOf, type MemoryView } from "../../engine/types";
 import type { Op } from "../parseOps";
 import TreeScene from "../TreeScene";
 import { HEAP_MAX, generateHeap, parseHeap, type HeapState } from "./generate";
+import { predictHeap } from "./predict";
 import java from "./code/Main.java?raw";
 import python from "./code/main.py?raw";
 import cpp from "./code/main.cpp?raw";
@@ -25,6 +26,7 @@ export default defineLesson<Op[], HeapState>({
   ],
   parse: parseHeap,
   generate: generateHeap,
+  predict: predictHeap,
 
   Scene: TreeScene,
   legend: [{ cls: "s-active", label: "moving item" }, { cls: "s-compare", label: "compared with" }, { cls: "s-found", label: "popped minimum" }],

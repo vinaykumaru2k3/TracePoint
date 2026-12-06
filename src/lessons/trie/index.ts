@@ -2,6 +2,7 @@ import { defineLesson } from "../../engine/types";
 import TreeScene from "../TreeScene";
 import { trieMemory } from "../treekit";
 import { TRIE_NODES, TRIE_OPS, WORD_MAX, generateTrie, parseTrie, type TrieOp, type TrieState } from "./generate";
+import { predictTrie } from "./predict";
 import java from "./code/Main.java?raw";
 import python from "./code/main.py?raw";
 import cpp from "./code/main.cpp?raw";
@@ -25,6 +26,7 @@ export default defineLesson<TrieOp[], TrieState>({
   ],
   parse: parseTrie,
   generate: generateTrie,
+  predict: predictTrie,
 
   Scene: TreeScene,
   legend: [{ cls: "s-active", label: "current node" }, { cls: "s-visited", label: "path walked" }, { cls: "s-found", label: "added or matched" }, { cls: "s-compare", label: "missing or not a word" }],

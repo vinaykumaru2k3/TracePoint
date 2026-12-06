@@ -3,6 +3,7 @@ import TreeScene from "../TreeScene";
 import { trieMemory } from "../treekit";
 import { WORD_MAX } from "../trie/generate";
 import { AC_WORDS, generateAc, parseAc, type AcInput, type AcState } from "./generate";
+import { predictAc } from "./predict";
 import java from "./code/Main.java?raw";
 import python from "./code/main.py?raw";
 import cpp from "./code/main.cpp?raw";
@@ -28,6 +29,7 @@ export default defineLesson<AcInput, AcState>({
   ],
   parse: parseAc,
   generate: generateAc,
+  predict: predictAc,
 
   Scene: TreeScene,
   legend: [{ cls: "s-active", label: "current node" }, { cls: "s-visited", label: "walked or visited" }, { cls: "s-found", label: "stored or suggested" }, { cls: "s-compare", label: "missing" }],

@@ -2,6 +2,7 @@ import { defineLesson, toneOf, type MemoryView } from "../../engine/types";
 import { parseNums, type NumsInput } from "../parseOps";
 import TreeScene from "../TreeScene";
 import { HS_MAX, generateHeapSort, type HsState } from "./generate";
+import { predictHeapSort } from "./predict";
 import java from "./code/Main.java?raw";
 import python from "./code/main.py?raw";
 import cpp from "./code/main.cpp?raw";
@@ -27,6 +28,7 @@ export default defineLesson<NumsInput, HsState>({
   ],
   parse: (text) => parseNums(text, { minLen: 2, maxLen: HS_MAX }),
   generate: generateHeapSort,
+  predict: predictHeapSort,
 
   Scene: TreeScene,
   legend: [{ cls: "s-active", label: "sifting item" }, { cls: "s-compare", label: "compared with" }, { cls: "s-found", label: "sorted tail" }],
