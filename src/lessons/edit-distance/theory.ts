@@ -18,6 +18,7 @@ const theory: LessonTheory = {
   ops: [
     ["time", "O(n × m)", "One step per cell. Here n and m are the lengths of the two words."],
     ["table", "O(n × m)", "One cell for each pair of prefixes, from the empty prefix up to the whole word."],
+    ["traceback", "O(n + m)", "Each step back moves up, left or diagonally, so the walk from the corner takes at most n + m steps."],
     ["recursion", "none", "Two plain loops fill the table, so no call stack grows."]
   ],
   useWhen: [

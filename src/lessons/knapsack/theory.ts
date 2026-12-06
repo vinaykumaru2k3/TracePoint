@@ -18,6 +18,7 @@ const theory: LessonTheory = {
   ops: [
     ["time", "O(n × W)", "One step per cell. Here n is the number of items and W is the capacity of the bag."],
     ["table", "O(n × W)", "One cell for each item count from 0 to n and each room from 0 to W."],
+    ["traceback", "O(n)", "The walk back from the last cell moves up one row per step, so it looks at each item once."],
     ["recursion", "none", "Two plain loops fill the table, so no call stack grows."]
   ],
   useWhen: [

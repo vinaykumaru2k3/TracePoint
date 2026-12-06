@@ -18,6 +18,9 @@ export interface Guide {
   hooks: Record<string, Inline>;
 }
 
+/** A pitfall turned into a question: `wrong` must be struck in one of the lesson's pitfalls. */
+export interface TheoryBug { ask: Inline; right: Inline; wrong: Inline }
+
 export interface LessonTheory {
   definition: Inline;
   analogy: Inline;
@@ -29,4 +32,6 @@ export interface LessonTheory {
   avoidWhen: Inline[];
   example: Inline[];
   pitfalls: Inline[];
+  /** Optional spot-the-bug question for the lesson check. */
+  bug?: TheoryBug;
 }

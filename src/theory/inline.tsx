@@ -78,6 +78,16 @@ export function linkTargets(s: Inline): string[] {
   return parseInline(s).flatMap((k) => (k.t === "link" ? [k.target] : []));
 }
 
+/** The text a link shows: its own label, else the guide or lesson name. */
+export function linkLabel(k: { target: string; label: string }): string {
+  if (k.label) return k.label;
+  if (k.target.startsWith("guide:")) {
+    const id = k.target.slice(6);
+    return `${sectionOf(id)?.name ?? id} guide`;
+  }
+  return META_BY_ID[k.target]?.title || k.target;
+}
+
 export function Rich({ text }: { text: Inline }) {
   return (
     <>
@@ -86,13 +96,8 @@ export function Rich({ text }: { text: Inline }) {
         if (k.t === "bold") return <strong key={i}>{k.v}</strong>;
         if (k.t === "strike") return <s key={i} className="wrong"><Rich text={k.v} /></s>;
         if (k.t === "link") {
-          if (k.target.startsWith("guide:")) {
-            const id = k.target.slice(6);
-            const label = k.label || `${sectionOf(id)?.name ?? id} guide`;
-            return <Link key={i} to={`/guide/${id}`}>{label}</Link>;
-          }
-          const label = k.label || META_BY_ID[k.target]?.title || k.target;
-          return <Link key={i} to={`/${k.target}/learn`}>{label}</Link>;
+          const to = k.target.startsWith("guide:") ? `/guide/${k.target.slice(6)}` : `/${k.target}/learn`;
+          return <Link key={i} to={to}>{linkLabel(k)}</Link>;
         }
         return <Fragment key={i}>{k.v}</Fragment>;
       })}

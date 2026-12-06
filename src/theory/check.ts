@@ -1,3 +1,4 @@
+import { struckSpans } from "../check/build";
 import { parseInline } from "./inline";
 import type { Guide, Inline, LessonTheory } from "./types";
 
@@ -28,7 +29,8 @@ export function checkText(text: Inline, where: string, links: Set<string>): stri
   for (const w of BANNED) {
     if (new RegExp(`\\b${w}\\b`, "i").test(outside)) errs.push(`${where}: banned word "${w}"`);
   }
-  if (outside.includes("!")) errs.push(`${where}: exclamation mark`);
+  /* The factorial in a cost such as O(n!) is notation, not an exclamation mark. */
+  if (outside.replace(/O\([^)]*\)/g, "").includes("!")) errs.push(`${where}: exclamation mark`);
   for (const k of tokens) {
     if (k.t === "link" && !links.has(k.target)) errs.push(`${where}: unknown link "${k.target}"`);
   }
@@ -97,5 +99,13 @@ export function checkTheory(t: LessonTheory, where: string, links: Set<string>):
   t.example.forEach((s, i) => text(s, `example[${i}]`));
   e.push(...atLeast(2, t.pitfalls.length, "pitfalls", where));
   t.pitfalls.forEach((s, i) => text(s, `pitfalls[${i}]`));
+  if (t.bug) {
+    const { ask, right, wrong } = t.bug;
+    text(ask, "bug.ask");
+    text(right, "bug.right");
+    text(wrong, "bug.wrong");
+    if (!t.pitfalls.some((p) => struckSpans(p).includes(wrong))) e.push(`${where}.bug: wrong form not struck in any pitfall`);
+    if (right === wrong) e.push(`${where}.bug: right equals wrong`);
+  }
   return e;
 }
