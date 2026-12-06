@@ -1,4 +1,4 @@
-import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { sectionOf } from "../curriculum";
 import { Icon, Kbd, KindChip, MetricCard } from "../design/ui";
@@ -32,6 +32,9 @@ import ErrorBoundary, { SceneError } from "./ErrorBoundary";
 import SideCol from "./SideCol";
 import type { ExplorerKind, ExplorerPrefs } from "../hooks/useExplorer";
 import TheoryView, { LessonTabs } from "./TheoryView";
+
+/* The check view and its question builder load on demand: they stay out of the entry bundle. */
+const CheckView = lazy(() => import("./CheckView"));
 
 interface Props {
   view: "theory" | "trace" | "check"; progress: Progress; onVisit(id: string, idx: number): void; courseOpen: boolean; onCloseCourse(): void;
@@ -78,7 +81,7 @@ function LoadingFrame({ id, title, view, progress, courseOpen, onCloseCourse, ex
   );
 }
 
-function LessonView({ lesson, stepParam, view, progress, onVisit, courseOpen, onCloseCourse, explorer, onExplorer }: Props & { lesson: AnyLesson; stepParam?: string }) {
+function LessonView({ lesson, stepParam, view, progress, onVisit, courseOpen, onCloseCourse, explorer, onExplorer, checks, onScore }: Props & { lesson: AnyLesson; stepParam?: string }) {
   const navigate = useNavigate();
   const narrow = useMedia(NARROW);
   const phone = useMedia(PHONE);
@@ -356,9 +359,12 @@ function LessonView({ lesson, stepParam, view, progress, onVisit, courseOpen, on
   const learn = <LearnList key="learn" items={lesson.learn.map(([t, test]) => [t, steps.slice(0, reached + 1).some(test)] as const)} />;
 
   if (theory) {
-    /* Placeholder body; Task 5 replaces it with the CheckView. */
     const body = check
-      ? <div className="prose check" key="body"><h2>Check</h2><p>{lesson.title}</p></div>
+      ? (
+        <Suspense key="body" fallback={<p className="check-wait" aria-busy="true">Loading the check…</p>}>
+          <CheckView key={lesson.id} lesson={lesson} last={checks[lesson.id]} onDone={(s) => onScore(lesson.id, s)} traceHref={`/${lesson.id}/1${query}`} />
+        </Suspense>
+      )
       : <TheoryView lesson={lesson} search={query} key="body" />;
     const label = check ? "Lesson check" : "Lesson theory";
     if (narrow) {

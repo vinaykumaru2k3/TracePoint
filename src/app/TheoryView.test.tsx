@@ -129,3 +129,14 @@ describe("makeKeyHandler", () => {
     expect(h.next).toHaveBeenCalledTimes(1);
   });
 });
+
+describe("check route", () => {
+  const html = at("/arrays/check");
+  it("renders the check page with no timeline and the check tab current", () => {
+    expect(html).toContain('aria-label="Lesson check"');
+    expect(html).not.toContain("timeline");
+    expect(html).not.toContain('class="rail');
+    expect(html).not.toContain('role="slider"');
+    expect(html).toMatch(/<a [^>]*aria-current="page"[^>]*href="\/arrays\/check"/);
+  });
+});
