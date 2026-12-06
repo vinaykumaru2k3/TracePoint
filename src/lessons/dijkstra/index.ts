@@ -2,6 +2,7 @@ import { defineLesson } from "../../engine/types";
 import GraphScene from "../GraphScene";
 import { G_EDGES, G_NODES, W_MAX, adjMemory, distText, parseGraph, type GraphInput } from "../graphkit";
 import { generateDijkstra, type DijkstraState } from "./generate";
+import { predictDijkstra } from "./predict";
 import java from "./code/Main.java?raw";
 import python from "./code/main.py?raw";
 import cpp from "./code/main.cpp?raw";
@@ -25,6 +26,7 @@ export default defineLesson<GraphInput, DijkstraState>({
   ],
   parse: (text) => parseGraph(text, { weighted: true }),
   generate: generateDijkstra,
+  predict: predictDijkstra,
 
   Scene: GraphScene,
   legend: [{ cls: "s-active", label: "being settled" }, { cls: "s-compare", label: "route known" }, { cls: "s-found", label: "just improved" }, { cls: "s-visited", label: "settled" }, { cls: "s-stale", label: "out-of-date entry" }],

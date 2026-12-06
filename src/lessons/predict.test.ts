@@ -20,6 +20,21 @@ import editDistance from "./edit-distance";
 import bits from "./bit-manipulation";
 import greedy from "./greedy-intervals";
 import type { KnapState } from "./knapsack/generate";
+import { flagged, neighboursOf, rootIn } from "./graphkit";
+import representations from "./representations";
+import bfs from "./bfs";
+import dfs from "./dfs";
+import topo from "./topological-sort";
+import dijkstra from "./dijkstra";
+import unionFind from "./union-find";
+import mst from "./kruskal-and-prim";
+import type { RepState } from "./representations/generate";
+import type { BfsState } from "./bfs/generate";
+import type { DfsState } from "./dfs/generate";
+import type { TopoState } from "./topological-sort/generate";
+import type { DijkstraState } from "./dijkstra/generate";
+import type { UfState } from "./union-find/generate";
+import type { MstState } from "./kruskal-and-prim/generate";
 
 type AnyL = Parameters<typeof run>[0];
 
@@ -200,6 +215,136 @@ describe("dpkit predict helpers", () => {
 
   it("every DP lesson survives its smallest inputs", () => {
     for (const [lesson, text] of [[fibonacci, "0"], [fibonacci, "1"], [stairs, "1"], [stairs, "2"], [coinChange, "coins 2, amount 1"], [knapsack, "items 1:1 cap 1"], [lcs, "A B"], [editDistance, "- a"], [bits, "count 0"], [greedy, "1-2"]] as const) {
+      expect(() => asks(lesson, text), `${lesson.id} ${text}`).not.toThrow();
+    }
+  });
+});
+
+/** The default text and every preset of a lesson. */
+const allTexts = (l: AnyL) => [l.defaultText, ...l.presets.map((p) => p.text)];
+
+describe("graphkit predict helpers", () => {
+  it("rootIn follows parent links to the root", () => {
+    expect(rootIn({ A: "A", B: "A", C: "B" }, "C")).toBe("A");
+    expect(rootIn({ A: "A" }, "A")).toBe("A");
+  });
+
+  it("dijkstra answers Yes exactly when the next step is an add, and dist really drops", () => {
+    for (const text of allTexts(dijkstra)) {
+      const all = asks<DijkstraState>(dijkstra, text);
+      expect(all.length, text).toBeGreaterThan(0);
+      for (const { i, ask, steps } of all) {
+        const next = steps[i + 1], x = flagged(next.state, "next")!;
+        expect(picked(ask) === "Yes", `${text} ${i}`).toBe(next.kind === "add");
+        expect(picked(ask) === "Yes", `${text} ${i}`).toBe(next.state.dist[x] < steps[i].state.dist[x]);
+      }
+    }
+  });
+
+  it("bfs answers new-node questions from the next step's kind and the queue question with the node taken", () => {
+    for (const text of allTexts(bfs)) {
+      for (const { i, ask, steps } of asks<BfsState>(bfs, text)) {
+        const next = steps[i + 1], a = picked(ask);
+        if (a === "Yes" || a === "No") expect(a === "Yes", `${text} ${i}`).toBe(next.kind === "add");
+        else {
+          expect(next.kind).toBe("remove");
+          expect(a).toBe(flagged(next.state, "here"));
+          expect(a).toBe(steps[i].state.queue[0]);
+        }
+      }
+    }
+  });
+
+  it("dfs visits the node the next step adds, and backs up to the caller", () => {
+    for (const text of allTexts(dfs)) {
+      const all = asks<DfsState>(dfs, text);
+      expect(all.length, text).toBeGreaterThan(0);
+      for (const { i, ask, steps } of all) {
+        const next = steps[i + 1], a = picked(ask);
+        const visit = /^Visit (\w)$/.exec(a), back = /^Back up to (\w)$/.exec(a);
+        if (visit) {
+          expect(next.kind).toBe("add");
+          expect(next.state.order[next.state.order.length - 1]).toBe(visit[1]);
+          // The visited node is a neighbour of the node the search was at.
+          expect(neighboursOf(steps[i].state, steps[i].state.stack[steps[i].state.stack.length - 1])).toContain(visit[1]);
+        } else {
+          expect(back, a).not.toBeNull();
+          expect(next.kind).toBe("remove");
+          // Independent: the search backs up to the node that called dfs on the finished node.
+          const top = next.state.stack[next.state.stack.length - 1];
+          expect(ask.q).toContain(`at ${top}.`);
+          const called = steps.find((s) => s.kind === "add" && s.state.order[s.state.order.length - 1] === top)!;
+          expect(called.state.stack[called.state.stack.length - 2]).toBe(back![1]);
+        }
+      }
+    }
+  });
+
+  it("topological sort places the next node in the order and frees a node exactly when its in-degree hits 0", () => {
+    for (const text of allTexts(topo)) {
+      for (const { i, ask, steps } of asks<TopoState>(topo, text)) {
+        const next = steps[i + 1], a = picked(ask);
+        if (a === "Yes" || a === "No") {
+          expect(a === "Yes", `${text} ${i}`).toBe(next.kind === "add");
+          expect(a === "Yes").toBe(next.state.indeg[flagged(next.state, "next")!] === 0);
+        } else {
+          expect(next.kind).toBe("remove");
+          expect(next.state.order[next.state.order.length - 1]).toBe(a);
+          expect(steps[i].state.indeg[a]).toBe(0);
+        }
+      }
+    }
+  });
+
+  it("union-find answers from the outcome step and follows union by size", () => {
+    for (const text of allTexts(unionFind)) {
+      const all = asks<UfState>(unionFind, text);
+      expect(all.length, text).toBeGreaterThan(0);
+      for (const { i, ask, steps } of all) {
+        const cur = steps[i], next = steps[i + 1], a = picked(ask);
+        if (next.op!.startsWith("connected")) expect(a === "Yes", `${text} ${i}`).toBe(next.kind === "found");
+        else if (a === "Nothing: already joined") expect(next.kind).toBe("check");
+        else {
+          const [, x, y] = /^Hang (\w) under (\w)$/.exec(a)!;
+          expect(next.kind).toBe("add");
+          expect(next.state.parent[x]).toBe(y);
+          expect(cur.state.size[x]).toBeLessThanOrEqual(cur.state.size[y]);
+        }
+      }
+    }
+  });
+
+  it("kruskal answers Yes exactly when the edge is taken; prim names the node the next step adds", () => {
+    for (const text of allTexts(mst)) {
+      const all = asks<MstState>(mst, text);
+      expect(all.length, text).toBeGreaterThan(0);
+      for (const { i, ask, steps } of all) {
+        const next = steps[i + 1], a = picked(ask);
+        if (next.op === "kruskal()") expect(a === "Yes", `${text} ${i}`).toBe(next.kind === "add");
+        else {
+          expect(next.kind).toBe("add");
+          expect(next.state.kept[next.state.kept.length - 1]).toContain(a);
+          expect(steps[i].state.nodes.find((n) => n.v === a)!.state).toBeUndefined();
+        }
+      }
+    }
+  });
+
+  it("representations answers with the far end's new list and the entry the walk reads", () => {
+    for (const text of allTexts(representations)) {
+      for (const { i, ask, steps } of asks<RepState>(representations, text)) {
+        const next = steps[i + 1], a = picked(ask);
+        if (next.kind === "add") {
+          const [, u, v] = /^addEdge\((\w),(\w)\)$/.exec(next.op!)!;
+          expect(a).toBe(`[${next.state.lists[v].join(", ")}]`);
+          expect(next.state.lists[v][next.state.lists[v].length - 1]).toBe(u);
+        } else expect(a).toBe(flagged(next.state, "next"));
+      }
+    }
+  });
+
+  it("every graph lesson survives its smallest inputs", () => {
+    for (const [lesson, text] of [[representations, "A-B"], [bfs, "A"], [bfs, "A-B"], [dfs, "A"], [topo, "A-B"], [dijkstra, "A-B 0"], [unionFind, "find A"], [unionFind, "union A B"], [mst, "A-B 1"]] as const) {
       expect(() => asks(lesson, text), `${lesson.id} ${text}`).not.toThrow();
     }
   });

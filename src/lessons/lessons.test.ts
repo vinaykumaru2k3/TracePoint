@@ -15,7 +15,8 @@ import { run } from "./testkit";
 /** Lessons whose predict questions are written. Removed in 2c. */
 const READY = new Set([
   "bubble-sort", "selection-sort", "insertion-sort", "merge-sort", "quick-sort", "counting-sort",
-  "fibonacci", "climbing-stairs", "coin-change", "knapsack", "lcs", "edit-distance", "bit-manipulation", "greedy-intervals"
+  "fibonacci", "climbing-stairs", "coin-change", "knapsack", "lcs", "edit-distance", "bit-manipulation", "greedy-intervals",
+  "representations", "bfs", "dfs", "topological-sort", "dijkstra", "union-find", "kruskal-and-prim"
 ]);
 /** Lessons whose predict questions are not written yet: the coverage checks skip them. Removed in 2c. */
 export const PENDING = new Set(LESSONS.map((l) => l.id).filter((id) => !READY.has(id)));

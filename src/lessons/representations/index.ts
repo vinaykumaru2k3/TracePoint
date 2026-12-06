@@ -3,6 +3,7 @@ import GraphScene from "../GraphScene";
 import { G_EDGES, G_NODES, adjMemory, parseGraph } from "../graphkit";
 import { generateRepresentations, type RepState } from "./generate";
 import type { GraphInput } from "../graphkit";
+import { predictRepresentations } from "./predict";
 import java from "./code/Main.java?raw";
 import python from "./code/main.py?raw";
 import cpp from "./code/main.cpp?raw";
@@ -26,6 +27,7 @@ export default defineLesson<GraphInput, RepState>({
   ],
   parse: (text) => parseGraph(text),
   generate: generateRepresentations,
+  predict: predictRepresentations,
 
   Scene: GraphScene,
   legend: [{ cls: "s-active", label: "being read or written" }, { cls: "s-visited", label: "list entry read" }, { cls: "s-found", label: "neighbour found" }, { cls: "s-compare", label: "the pair asked about" }],

@@ -2,6 +2,7 @@ import { defineLesson } from "../../engine/types";
 import GraphScene from "../GraphScene";
 import { G_EDGES, G_NODES, adjMemory, parseGraph, type GraphInput } from "../graphkit";
 import { generateDfs, type DfsState } from "./generate";
+import { predictDfs } from "./predict";
 import java from "./code/Main.java?raw";
 import python from "./code/main.py?raw";
 import cpp from "./code/main.cpp?raw";
@@ -25,6 +26,7 @@ export default defineLesson<GraphInput, DfsState>({
   ],
   parse: (text) => parseGraph(text),
   generate: generateDfs,
+  predict: predictDfs,
 
   Scene: GraphScene,
   legend: [{ cls: "s-active", label: "current call" }, { cls: "s-visited", label: "on the stack" }, { cls: "s-found", label: "finished" }],

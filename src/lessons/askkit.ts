@@ -35,3 +35,16 @@ export function spaced<S>(steps: Step<S>[], i: number, gap: number, build: (cur:
   }
   return null;
 }
+
+/**
+ * Like `pickValue`, but the options are sorted as text (letters, lists), so the truth's slot follows the
+ * values and not the template. Numbers are sorted by `makeAsk` already; use this for names.
+ */
+export function pickSorted(q: string, truth: string, pool: string[], why: string): Ask | null {
+  const opts = [truth];
+  for (const v of pool) {
+    if (opts.length === 4) break;
+    if (!opts.includes(v)) opts.push(v);
+  }
+  return makeAsk(q, opts.sort((a, b) => a.localeCompare(b)), truth, why);
+}
