@@ -12,11 +12,15 @@ export interface Keys { prev(): void; next(): void; first(): void; last(): void;
 
 /**
  * Arrow keys step, Home and End jump, Space plays, R resets, F shows the whole drawing, P switches predict.
- * While a question is open, 1 to 4 answer it and Enter is Show me (not on a button, link or input, where Enter presses it).
+ * While a question is open, 1 to 4 answer it and Enter is Show me (not on a control such as a button, link, summary or slider, where Enter presses it).
  * Ignored while typing, with a modifier held, inside a dialog, or where a widget owns the arrows (tabs).
  * Space on a button the viewer reached with the keyboard still presses that button; after a mouse
  * click (no focus ring) Space means play, so it never re-presses the last clicked control.
  */
+/** Targets where Enter belongs to the control itself. */
+const INTERACTIVE = "button, a, input, summary, select, textarea, [contenteditable], "
+  + "[role='button'], [role='link'], [role='slider'], [role='tab'], [role='option'], [role='checkbox'], [role='switch']";
+
 export function makeKeyHandler(k: Keys, enabled: boolean): (e: KeyboardEvent) => void {
   return (e) => {
     if (!enabled) return;
@@ -36,7 +40,8 @@ export function makeKeyHandler(k: Keys, enabled: boolean): (e: KeyboardEvent) =>
     else if (e.key === "p" || e.key === "P") k.predict?.();
     else if (k.pick && e.key >= "1" && e.key <= "4" && e.key.length === 1) { k.pick(Number(e.key) - 1); e.preventDefault(); }
     else if (e.key === "Enter" && k.enter) {
-      if (t?.matches("button, a, input")) return;
+      /* Enter on any control (or inside one) presses that control, never Show me. */
+      if (t?.closest(INTERACTIVE)) return;
       k.enter();
       e.preventDefault();
     }

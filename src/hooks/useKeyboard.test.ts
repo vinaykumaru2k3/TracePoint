@@ -47,20 +47,29 @@ describe("predict keys", () => {
     expect(() => press(k, "3")).not.toThrow();
     for (const fn of Object.values(k)) expect(fn).not.toHaveBeenCalled();
   });
-  it("Enter calls enter, but not on a button, link or input", () => {
+  /* A stand-in element: it matches (and is its own closest) for selectors naming `sel` exactly. */
+  const element = (sel: string) => {
+    const hit = (s: string) => s.split(",").map((x) => x.trim()).includes(sel);
+    const el = Object.assign(new (globalThis.HTMLElement as unknown as new () => object)(), { isContentEditable: false,
+      matches: (s: string) => hit(s), closest: (s: string) => (hit(s) ? el : null) });
+    return el;
+  };
+  it("Enter calls enter, but not on a button, link, input or other control", () => {
     const k = { ...keys(), enter: vi.fn() };
     press(k, "Enter");
     expect(k.enter).toHaveBeenCalledTimes(1);
     vi.stubGlobal("HTMLElement", class {});
     try {
-      for (const tag of ["button", "a", "input"]) {
-        const el = Object.assign(new (globalThis.HTMLElement as unknown as new () => object)(), {
-          matches: (s: string) => s.split(",").map((x) => x.trim()).some((x) => x === tag || x.startsWith(`${tag}[`)),
-          closest: () => null, isContentEditable: false,
-        });
-        pressOn(k, "Enter", el);
-      }
+      for (const sel of ["button", "a", "input", "select", "textarea", "[contenteditable]", "[role='button']", "[role='link']",
+        "[role='slider']", "[role='tab']", "[role='option']", "[role='checkbox']", "[role='switch']"]) pressOn(k, "Enter", element(sel));
+      pressOn(k, "Enter", element("div"));
     } finally { vi.unstubAllGlobals(); }
-    expect(k.enter).toHaveBeenCalledTimes(1);
+    expect(k.enter).toHaveBeenCalledTimes(2);
+  });
+  it("Enter on a summary does nothing while a question is open", () => {
+    const k = { ...keys(), pick: vi.fn(), enter: vi.fn() };
+    vi.stubGlobal("HTMLElement", class {});
+    try { pressOn(k, "Enter", element("summary")); } finally { vi.unstubAllGlobals(); }
+    for (const fn of Object.values(k)) expect(fn).not.toHaveBeenCalled();
   });
 });
