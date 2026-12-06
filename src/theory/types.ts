@@ -27,7 +27,9 @@ export interface LessonTheory {
   steps: Inline[];
   /** For each step, the 1-based trace step of the default run that shows it. Same length as `steps`. */
   shots: number[];
-  ops?: [op: Inline, cost: Inline, note: Inline][];
+  /** Cost rows. The optional `wrong` lists costs that are clearly wrong for this row, used as lesson-check distractors
+   *  when the cost is not on the growth ladder. */
+  ops?: [op: Inline, cost: Inline, note: Inline, wrong?: Inline[]][];
   useWhen: Inline[];
   avoidWhen: Inline[];
   example: Inline[];

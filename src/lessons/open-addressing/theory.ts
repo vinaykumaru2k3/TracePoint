@@ -16,7 +16,7 @@ const theory: LessonTheory = {
   ],
   shots: [1, 2, 6, 10, 24, 19, 30],
   ops: [
-    ["`add(k)`", "O(1) average, O(n) worst", "Average means typical inputs, with the table mostly empty. A long run of taken slots means probing through all of them."],
+    ["`add(k)`", "O(1) average, O(n) worst", "Average means typical inputs, with the table mostly empty. A long run of taken slots means probing through all of them.", ["O(log n) average, O(n log n) worst", "O(n²) average and worst"]],
     ["`contains(k)`", "O(1) average, O(n) worst", "It walks the same probe path as `add`, past keys and tombstones."],
     ["`remove(k)`", "O(1) average, O(n) worst", "Find the key, then write a tombstone. Nothing moves."]
   ],

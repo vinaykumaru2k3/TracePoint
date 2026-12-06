@@ -15,9 +15,9 @@ const theory: LessonTheory = {
   ],
   shots: [3, 3, 7, 11, 19, 17],
   ops: [
-    ["count", "O(n) average time", "One pass, with one O(1) average map update per value. O(n²) worst if every key collides."],
+    ["count", "O(n) average time", "One pass, with one O(1) average map update per value. O(n²) worst if every key collides.", ["O(n log n) average time", "O(log n) average time"]],
     ["two-sum", "O(n) average time, O(n) space", "One lookup and one store per value. `seen` may end up holding every value."],
-    ["brute force two-sum", "O(n²) time, O(1) space", "Checking every pair means about n²/2 sums, with no map."]
+    ["brute force two-sum", "O(n²) time, O(1) space", "Checking every pair means about n²/2 sums, with no map.", ["O(n log n) time, O(1) space", "O(n) time, O(1) space"]]
   ],
   useWhen: [
     "You need how many times each value appears, such as the most common item.",

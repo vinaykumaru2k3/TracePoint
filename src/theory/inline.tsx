@@ -74,6 +74,11 @@ export function leadSplit(s: Inline): [head: Inline, rest: Inline] {
   return [s, ""];
 }
 
+/** Raw bodies of the ~~struck~~ spans in `text`, markup inside them kept. */
+export function struckSpans(text: Inline): string[] {
+  return parseInline(text).flatMap((k) => (k.t === "strike" ? [k.v] : []));
+}
+
 export function linkTargets(s: Inline): string[] {
   return parseInline(s).flatMap((k) => (k.t === "link" ? [k.target] : []));
 }

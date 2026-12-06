@@ -145,6 +145,18 @@ describe("checkTheory", () => {
     const r = checkTheory(withBug("`top`", "`top`"), "stack", links);
     expect(r).toEqual(["stack.bug: right equals wrong"]);
   });
+  it("flags a bug option over 60 characters", () => {
+    const long = "`" + "x".repeat(59) + "`";
+    const t = withBug(long, "`top`");
+    expect(checkTheory(t, "stack", links)).toEqual(["stack.bug: option over 60 characters"]);
+    expect(checkTheory(withBug("`" + "x".repeat(58) + "`", "`top`"), "stack", links)).toEqual([]);
+  });
+  it("accepts an ops row with authored wrong costs and checks their text", () => {
+    const t = theory(); t.ops = [["push", "O(1)", "adds", ["O(n)"]]];
+    expect(checkTheory(t, "stack", links)).toEqual([]);
+    t.ops = [["push", "O(1)", "adds", ["O(n) just"]]];
+    expect(checkTheory(t, "stack", links)[0]).toMatch(/^stack ops\[0\]\[3\]\[0\]: banned word "just"/);
+  });
   it("checks the text of a bug", () => {
     const r = checkTheory(withBug("`top - 1`", "`top`", "Which is just right?"), "stack", links);
     expect(r).toHaveLength(1);

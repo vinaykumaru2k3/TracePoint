@@ -3,7 +3,8 @@ import { LESSONS, LESSON_BY_ID } from "../lessons";
 import { run } from "../lessons/testkit";
 import { checkText } from "../theory/check";
 import { linkIds } from "../theory/index";
-import { buildCheck, costHead, LADDER, struckSpans, type CheckQ } from "./build";
+import { struckSpans } from "../theory/inline";
+import { buildCheck, costHead, costHeads, LADDER, type CheckQ } from "./build";
 
 const links = linkIds();
 const norm = (s: string) => s.trim();
@@ -41,17 +42,33 @@ describe.each(LESSONS.map((l) => [l.id, l] as const))("check %s", (_id, L) => {
     expect(buildCheck(L)).toEqual(qs);
   });
 
-  it("asks costs from the ladder or the lesson's own costs, with the row's cost as the answer", () => {
-    const own = [...(L.theory.ops ?? []).map((r) => r[1]), ...L.costs.map((c) => c[1])].map(norm);
-    const rows: [string, string][] = L.theory.ops?.length
-      ? L.theory.ops.map((r) => [r[0], r[1]])
-      : L.costs.map((c) => [c[0], c[1]]);
+  type Row = [op: string, cost: string, note: string, wrong: string[]];
+  const rows: Row[] = L.theory.ops?.length
+    ? L.theory.ops.map((r) => [r[0], r[1], r[2], r[3] ?? []])
+    : L.costs.map((c) => [c[0], c[1], "", []]);
+  const rowOf = (q: CheckQ) => rows.find(([op]) => q.q === `${L.title}, ${op}: what does it cost?`);
+
+  it("asks costs from the ladder or the row's authored wrong costs, with the row's cost as the answer", () => {
     for (const q of qs.filter((x) => x.kind === "cost")) {
-      for (const o of q.options) expect(LADDER.includes(o) || own.includes(norm(o)), o).toBe(true);
-      const row = rows.find(([op]) => q.q === `${L.title}, ${op}: what does it cost?`);
+      const row = rowOf(q);
       expect(row, q.q).toBeTruthy();
-      expect(norm(q.options[q.answer])).toBe(norm(row![1]));
+      const [, cost, , wrong] = row!;
+      expect(norm(q.options[q.answer])).toBe(norm(cost));
+      for (const o of q.options) expect(LADDER.includes(o) || wrong.map(norm).includes(norm(o)) || norm(o) === norm(cost), o).toBe(true);
     }
+  });
+
+  it("never offers a wrong cost that the row's own cost or note names", () => {
+    for (const q of qs.filter((x) => x.kind === "cost")) {
+      const [, cost, note] = rowOf(q)!;
+      const named = costHeads(`${cost} ${note}`);
+      q.options.forEach((o, i) => { if (i !== q.answer) expect(named, `${q.q}: ${o}`).not.toContain(costHead(o)); });
+    }
+  });
+
+  it("asks two cost questions only about different costs", () => {
+    const heads = qs.filter((x) => x.kind === "cost").map((q) => costHead(q.options[q.answer]));
+    expect(new Set(heads).size).toBe(heads.length);
   });
 
   it("offers only costs as cost options, and no two that share a leading term", () => {
@@ -92,6 +109,14 @@ describe("check across lessons", () => {
     for (const id of ["sliding-window", "two-pointers"]) {
       expect(buildCheck(LESSON_BY_ID[id]).some((q) => q.kind === "cost"), id).toBe(true);
     }
+  });
+  it("never offers both Kruskal's and Prim's cost in one kruskal-and-prim question", () => {
+    for (const q of buildCheck(LESSON_BY_ID["kruskal-and-prim"])) {
+      expect(q.options.includes("O(e log e)") && q.options.includes("O(e log n)"), q.q).toBe(false);
+    }
+  });
+  it("lists every cost a text names", () => {
+    expect(costHeads("O(1) average, `O(n)` worst. Rebuild is O(n · 2^n).")).toEqual(["O(1)", "O(n)", "O(n·2ⁿ)"]);
   });
   it("reads the leading term of a cost, whatever its spelling", () => {
     expect(costHead("`O(n!)` worst case")).toBe(costHead("O(n!) worst case"));

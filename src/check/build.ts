@@ -1,6 +1,6 @@
 import { makeAsk, OPTION_MAX } from "../engine/ask";
 import type { AnyLesson } from "../engine/types";
-import { leadSplit, linkLabel, parseInline } from "../theory/inline";
+import { leadSplit, linkLabel, parseInline, struckSpans } from "../theory/inline";
 import type { Inline } from "../theory/types";
 
 export type CheckKind = "cost" | "bug" | "fit" | "recall";
@@ -22,11 +22,6 @@ function seed(s: string): number {
   return h;
 }
 
-/** Raw bodies of the ~~struck~~ spans in `text`, markup inside them kept. */
-export function struckSpans(text: Inline): string[] {
-  return parseInline(text).flatMap((k) => (k.t === "strike" ? [k.v] : []));
-}
-
 /** The text with every link replaced by the words it shows; other markup kept. */
 function unlink(text: Inline): Inline {
   return parseInline(text)
@@ -43,57 +38,57 @@ function rotate(lesson: AnyLesson, kind: CheckKind, slot: number, a: Q): Q {
   return { ...a, options: [...a.options.slice(k), ...a.options.slice(0, k)], answer: (a.answer - k + n) % n };
 }
 
-type Row = [op: Inline, cost: string, note: Inline];
+type Row = [op: Inline, cost: string, note: Inline, wrong: Inline[] | undefined];
+
+const COST = /O\((?:[^()]|\([^()]*\))*\)/g;
+const spell = (t: string) => t.replace(/\^2/g, "²").replace(/\^3/g, "³").replace(/\^n/g, "ⁿ");
+const squeeze = (t: string) => t.replace(/[`\s]/g, "");
 
 /** The leading O(…) term of a cost, spelled one way: no backticks or spaces, ^2 ^3 ^n as superscripts.
  *  Empty when the text is not a cost (such as "none" or "yes"). Two costs with one head say the same thing. */
 export function costHead(cost: string): string {
-  const m = /^O\((?:[^()]|\([^()]*\))*\)/.exec(cost.replace(/[`\s]/g, ""));
-  return m ? m[0].replace(/\^2/g, "²").replace(/\^3/g, "³").replace(/\^n/g, "ⁿ") : "";
+  const m = new RegExp(`^${COST.source}`).exec(squeeze(cost));
+  return m ? spell(m[0]) : "";
+}
+
+/** Every O(…) term a text names, spelled as costHead spells them. */
+export function costHeads(text: string): string[] {
+  return (squeeze(text).match(COST) ?? []).map(spell);
 }
 
 /** Cost rows: theory.ops, else lesson.costs. Rows whose cost is not an O(…) cost are left out. */
 function costRows(lesson: AnyLesson): Row[] {
   const ops = lesson.theory.ops ?? [];
   const rows: Row[] = ops.length
-    ? ops.map(([op, cost, note]) => [op, cost.trim(), note])
-    : lesson.costs.map(([label, cost]) => [label, cost.trim(), ""]);
+    ? ops.map(([op, cost, note, wrong]) => [op, cost.trim(), note, wrong])
+    : lesson.costs.map(([label, cost]) => [label, cost.trim(), "", undefined]);
   return rows.filter((r) => costHead(r[1]));
 }
 
-/** Nearest ladder neighbours: one below, one above, the next above, then further out. */
-function ladderDistractors(rung: number): string[] {
+/** Nearest ladder rungs: one below, one above, the next above, then further out. */
+function ladderNear(rung: number): string[] {
   const order = [rung - 1, rung + 1, rung + 2, rung - 2, rung + 3, rung - 3];
-  return order.filter((r) => r >= 0 && r < LADDER.length).slice(0, 3).map((r) => LADDER[r]);
+  return order.filter((r) => r >= 0 && r < LADDER.length).map((r) => LADDER[r]);
 }
 
-/** Other costs of the lesson (theory.ops and costs), one per leading term, none saying the same as `cost`. */
-function poolDistractors(lesson: AnyLesson, cost: string): string[] {
-  const heads = new Set([costHead(cost)]);
-  const out: string[] = [];
-  for (const c of [...(lesson.theory.ops ?? []).map((r) => r[1]), ...lesson.costs.map((r) => r[1])]) {
-    const h = costHead(c);
-    if (!h || heads.has(h)) continue;
-    heads.add(h);
-    out.push(c.trim());
-  }
-  return out.slice(0, 3);
-}
-
+/** Up to 3 distractors: ladder neighbours for a ladder cost, else only the row's authored wrong costs.
+ *  A cost the row's own cost or note names is never offered, since the row calls it right somewhere. */
 function costQ(lesson: AnyLesson, row: Row): Q | null {
-  const [op, cost, note] = row;
+  const [op, cost, note, authored] = row;
   const rung = LADDER.indexOf(cost);
-  const wrong = rung >= 0 ? ladderDistractors(rung) : poolDistractors(lesson, cost);
+  const named = new Set(costHeads(`${cost} ${note}`));
+  const pool = rung >= 0 ? ladderNear(rung) : (authored ?? []).map((w) => w.trim());
+  const wrong = pool.filter((w) => costHead(w) && !named.has(costHead(w))).slice(0, 3);
   if (!wrong.length) return null;
   return makeAsk(`${lesson.title}, ${op}: what does it cost?`, [cost, ...wrong], cost, note || `${op} costs ${cost}.`);
 }
 
-/** Up to 2 cost questions, preferring a second row whose cost differs from the first. */
+/** Up to 2 cost questions; the second only for a row whose cost has a different leading term. */
 function costQs(lesson: AnyLesson): Q[] {
-  const built = costRows(lesson).map((r) => ({ cost: r[1], q: costQ(lesson, r) })).filter((x) => x.q);
+  const built = costRows(lesson).map((r) => ({ head: costHead(r[1]), q: costQ(lesson, r) })).filter((x) => x.q);
   if (!built.length) return [];
   const [first, ...rest] = built;
-  const second = rest.find((x) => x.cost !== first.cost) ?? rest[0];
+  const second = rest.find((x) => x.head !== first.head);
   return [first, second].filter((x) => x).map((x) => x!.q!);
 }
 
