@@ -12,29 +12,15 @@ import { askCount, OPTION_MAX, predictAt } from "../engine/ask";
 import { checkText } from "../theory/check";
 import { run } from "./testkit";
 
-/** Lessons whose predict questions are written. Removed in 2c. */
-const READY = new Set([
-  "bubble-sort", "selection-sort", "insertion-sort", "merge-sort", "quick-sort", "counting-sort",
-  "fibonacci", "climbing-stairs", "coin-change", "knapsack", "lcs", "edit-distance", "bit-manipulation", "greedy-intervals",
-  "representations", "bfs", "dfs", "topological-sort", "dijkstra", "union-find", "kruskal-and-prim",
-  "tree-traversals", "bst", "avl-rotations", "binary-heap", "heap-sort", "trie", "autocomplete", "segment-tree",
-  "linear-search", "binary-search", "two-pointers", "sliding-window", "prefix-sums", "frequency-map-and-two-sum",
-  "fast-and-slow-pointers", "arrays", "strings", "big-o-by-counting",
-  "singly-linked-list", "doubly-linked-list", "stack", "queue", "deque", "hash-table-chaining", "open-addressing"
-]);
-/** Lessons whose predict questions are not written yet: the coverage checks skip them. Removed in 2c. */
-export const PENDING = new Set(LESSONS.map((l) => l.id).filter((id) => !READY.has(id)));
-
 describe.each(LESSONS.map((l) => [l.id, l] as const))("lesson %s", (_id, lesson) => {
   const texts = [lesson.defaultText, ...lesson.presets.map((p) => p.text)];
   const code = parseAll(lesson.code);
-  const pending = PENDING.has(lesson.id);
 
-  it.skipIf(pending)("asks at least two questions on its default run", () => {
+  it("asks at least two questions on its default run", () => {
     expect(askCount(lesson, run(lesson, lesson.defaultText))).toBeGreaterThanOrEqual(2);
   });
 
-  it.skipIf(pending)("keeps every question valid on every preset", () => {
+  it("keeps every question valid on every preset", () => {
     for (const t of texts) {
       const steps = run(lesson, t);
       steps.forEach((_, i) => {
@@ -55,7 +41,7 @@ describe.each(LESSONS.map((l) => [l.id, l] as const))("lesson %s", (_id, lesson)
     }
   });
 
-  it.skipIf(pending)("does not always put the answer in the same slot", () => {
+  it("does not always put the answer in the same slot", () => {
     const slots = new Set<number>();
     for (const t of texts) {
       const steps = run(lesson, t);
@@ -64,7 +50,7 @@ describe.each(LESSONS.map((l) => [l.id, l] as const))("lesson %s", (_id, lesson)
     expect(slots.size).toBeGreaterThanOrEqual(2);
   });
 
-  it.skipIf(pending)("survives its smallest input", () => {
+  it("survives its smallest input", () => {
     const shortest = texts.reduce((a, b) => (b.length < a.length ? b : a));
     const steps = run(lesson, shortest);
     expect(() => steps.forEach((_, i) => predictAt(lesson, steps, i))).not.toThrow();
