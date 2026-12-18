@@ -52,3 +52,10 @@ describe("leadSplit", () => {
     expect(leadSplit("Only one sentence.")).toEqual(["Only one sentence.", ""]);
   });
 });
+
+describe("costs in running text", () => {
+  it("keeps each cost whole, nested parentheses included, and leaves other text alone", () => {
+    const html = renderToStaticMarkup(<MemoryRouter><Rich text="each node once, in O(n + e), near O(α(n)) per call (amortised)" /></MemoryRouter>);
+    expect(html).toBe('each node once, in <span class="bigo">O(n + e)</span>, near <span class="bigo">O(α(n))</span> per call (amortised)');
+  });
+});

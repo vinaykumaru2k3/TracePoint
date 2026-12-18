@@ -37,7 +37,21 @@ describe("self-hosted font", () => {
       expect(String.fromCharCode(...b.slice(0, 4))).toBe("wOF2");
       expect(tokens).toContain(`url("/fonts/jetbrains-mono-${n}-wght.woff2")`);
     }
-    expect(tokens.match(/@font-face\s*\{/g)?.length).toBe(3);
+    expect(tokens.match(/@font-face\s*\{[^}]*"JetBrains Mono"/g)?.length).toBe(3);
     expect(html.match(/rel="preload"/g)?.length).toBe(1);
+  });
+
+  it("the reading face ships self-hosted, is not preloaded, and only guide and theory prose use it", () => {
+    for (const n of ["latin", "latin-ext"]) {
+      const b: Uint8Array = readFileSync(`public/fonts/source-serif-4-${n}-wght.woff2`);
+      expect(String.fromCharCode(...b.slice(0, 4))).toBe("wOF2");
+      expect(tokens).toContain(`url("/fonts/source-serif-4-${n}-wght.woff2")`);
+    }
+    expect(readFileSync("public/fonts/OFL-source-serif-4.txt", "utf8")).toContain("SIL Open Font License");
+    expect(tokens.match(/@font-face\s*\{[^}]*"Source Serif 4"[^}]*font-display: swap/g)?.length).toBe(2);
+    expect(html).not.toContain("source-serif");
+    const css: string = readFileSync("src/app.css", "utf8");
+    const users = css.split("\n").filter((l: string) => l.includes("var(--read)")).map((l: string) => l.slice(0, l.indexOf("{")).trim());
+    expect(users).toEqual([".prose.read", ".guide-head .sub"]);
   });
 });

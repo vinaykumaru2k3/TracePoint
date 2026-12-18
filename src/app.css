@@ -849,6 +849,47 @@ button.opt:disabled { cursor: default; }
 .prose s.wrong code { background: none; padding: 0; }
 
 
+/* ---------- Reading face: guides and theory tabs ----------
+   Prose is set in Source Serif 4 (--read) so long explanations read as text, not as a log. The machine
+   keeps JetBrains Mono: headings, code, costs and tables, the numbered example listing, the walkthrough
+   caption and controls, term names and lesson names. Part headings are real headings in ink, with more
+   room above than below, so each part starts visibly; inside a part the spacing stays tight. */
+.prose.read { font-family: var(--read); font-size: var(--fs-read); line-height: 1.62; font-variant-ligatures: common-ligatures; }
+.prose.read :is(code, .cheat, .example, .walk-cap, .walk-ctl, .walk-num, .terms dt, .flow dt, .case h3, .btn, .soon-tag, .g-legend, .gl-name, .pairs .mv) { font-family: var(--mono); font-variant-ligatures: none; }
+.prose.read code { font-size: 0.82em; }
+.prose.read p { max-width: 66ch; margin-bottom: 14px; text-wrap: pretty; }
+.prose.read .gpart { padding: 40px 0 4px; }
+.prose.read > .gpart:first-child, .prose.read > .band:first-child > .gpart:first-child, .prose.read > .band:first-child .band-side > .gpart:first-child { padding-top: 14px; }
+.prose.read .gpart > h2 { margin: 0 0 14px; padding: 0; border: 0; font: 600 18px/1.3 var(--mono); letter-spacing: -0.01em; text-transform: none; color: var(--ink); text-wrap: balance; }
+.prose.read .lead { font-size: 21px; line-height: 1.5; letter-spacing: -0.005em; max-width: 34em; margin-bottom: 18px; }
+.prose.read .analogy { padding: 16px 20px; line-height: 1.6; }
+.prose.read .analogy .mark { padding-top: 5px; }
+.prose.read .marks { gap: 12px; }
+.prose.read .marks li { font-size: 16px; line-height: 1.55; }
+.prose.read .marks .mark { margin-top: 3px; }
+.prose.read .marks.warn { gap: 0; }
+.prose.read .marks.warn li { padding: 13px 0 14px; }
+.prose.read .walk-steps li { font-size: 16px; line-height: 1.55; padding: 10px 12px; }
+.prose.read .walk-num { margin-top: 1px; }
+.prose.read .terms > div { padding: 12px 0; }
+.prose.read .terms dt { font-size: 14px; }
+.prose.read .gbody dl.terms dd, .prose.read .terms dd { margin-top: 4px; font-size: 16px; line-height: 1.55; }
+.prose.read .pairs li { padding: 12px 0; font-size: 16px; line-height: 1.5; }
+.prose.read .pairs .mv { font-size: 14px; padding-top: 2px; }
+.prose.read .case h3 { font-size: 15px; }
+.prose.read .flow dd { font-size: 16px; line-height: 1.55; }
+.prose.read .growth figcaption { font-size: 15px; line-height: 1.55; }
+.prose.read .gl-text { gap: 4px; }
+.prose.read .gl-name { font-size: 14px; font-weight: 600; }
+.prose.read .glessons .hook { font-size: 15px; line-height: 1.5; }
+.prose.read .watch-row { padding-top: 32px; }
+.guide-head .sub { font-family: var(--read); font-size: 19px; line-height: 1.5; }
+/* The two counts travel together, so one never wraps alone under the button. */
+.ghero-stats { display: inline-flex; gap: 18px; white-space: nowrap; }
+.bigo { white-space: nowrap; }
+.prose.read .bigo { font-family: var(--mono); font-size: 0.86em; font-variant-ligatures: none; }
+.prose.read strong { font-weight: 650; }
+
 /* ── Error fallbacks: a page or a diagram that failed to draw ── */
 .page-error { max-width: 60ch; margin: 48px auto; padding: 28px 32px; }
 .page-error h1 { font-size: 18px; margin: 0 0 10px; }
