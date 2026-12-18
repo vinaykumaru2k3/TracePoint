@@ -39,7 +39,7 @@ export function PageError() {
       <p>Something on this page failed to draw. The rest of the site still works.</p>
       <p className="page-error-acts">
         <button className="btn primary" type="button" onClick={() => window.location.reload()}>Reload the page</button>
-        <a className="btn" href="#/">Go to the start</a>
+        <a className="btn" href="/">Go to the start</a>
       </p>
     </main>
   );

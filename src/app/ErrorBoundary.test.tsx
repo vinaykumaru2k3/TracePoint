@@ -24,7 +24,7 @@ describe("ErrorBoundary", () => {
   it("offers a way out of a broken page, and labels a broken diagram", () => {
     const page = renderToStaticMarkup(<PageError />);
     expect(page).toContain("Reload the page");
-    expect(page).toContain('href="#/"');
+    expect(page).toContain('href="/"');
     expect(renderToStaticMarkup(<SceneError />)).toContain('aria-label="The diagram for this step could not be drawn"');
   });
 });
