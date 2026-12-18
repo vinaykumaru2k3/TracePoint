@@ -843,10 +843,11 @@ button.opt:disabled { cursor: default; }
    the chip rather than stacking its own. The chip wraps with the sentence, one piece per line. */
 .prose s.wrong {
   text-decoration: none; color: var(--ink); background: var(--wrong-chip);
-  padding: 1px 4px; border-radius: 4px;
+  /* the chip reaches past its words without pushing a following full stop away */
+  padding: 1px 3px; margin-inline: -2px; border-radius: 4px;
   -webkit-box-decoration-break: clone; box-decoration-break: clone;
 }
-.prose s.wrong code { background: none; padding: 0; }
+.prose s.wrong code { background: none; padding: 0; margin: 0; }
 
 
 /* ---------- Reading face: guides and theory tabs ----------
@@ -856,7 +857,8 @@ button.opt:disabled { cursor: default; }
    room above than below, so each part starts visibly; inside a part the spacing stays tight. */
 .prose.read { font-family: var(--read); font-size: var(--fs-read); line-height: 1.62; font-variant-ligatures: common-ligatures; }
 .prose.read :is(code, .cheat, .example, .walk-cap, .walk-ctl, .walk-num, .terms dt, .flow dt, .case h3, .btn, .soon-tag, .g-legend, .gl-name, .pairs .mv) { font-family: var(--mono); font-variant-ligatures: none; }
-.prose.read code { font-size: 0.82em; }
+/* like the wrong chip, inline code reaches past its text without pushing a following comma or full stop away */
+.prose.read code { font-size: 0.82em; padding: 0 3px; margin-inline: -2px; }
 .prose.read p { max-width: 66ch; margin-bottom: 14px; text-wrap: pretty; }
 .prose.read .gpart { padding: 40px 0 4px; }
 .prose.read > .gpart:first-child, .prose.read > .band:first-child > .gpart:first-child, .prose.read > .band:first-child .band-side > .gpart:first-child { padding-top: 14px; }
