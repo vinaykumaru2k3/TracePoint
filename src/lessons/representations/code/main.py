@@ -14,7 +14,7 @@ class Graph:
     def has_edge_list(self, u, v):                  # @a has.sig
         for x in self.adj[u]:                       # @a has.step
             if x == v:
-                return True                         # @a has.hit
+                return True
         return False                                # @a has.miss
 
     def neighbours(self, u):                        # @a nbr.sig

@@ -1,5 +1,6 @@
 /** Light facts about every lesson, kept apart from the lesson modules so the shell never loads one to list it.
- *  Written as literal data; `meta.test.ts` checks it against the real lessons. Same order as the course. */
+ *  Written as literal data; `meta.test.ts` checks it against the real lessons, and `npm run meta` rewrites the rows
+ *  from them after a lesson is added or its default run changes. Same order as the course. */
 export interface LessonMeta { id: string; title: string; section: string; /** Length of the default run. */ steps: number }
 
 export const LESSON_META: LessonMeta[] = [
@@ -51,7 +52,7 @@ export const LESSON_META: LessonMeta[] = [
   { id: "edit-distance", title: "Edit distance", section: "dp", steps: 23 },
   { id: "bit-manipulation", title: "Bit manipulation", section: "advanced", steps: 12 },
   { id: "greedy-intervals", title: "Greedy intervals", section: "advanced", steps: 11 },
-  { id: "segment-tree", title: "Segment tree", section: "advanced", steps: 32 }
+  { id: "segment-tree", title: "Segment tree", section: "advanced", steps: 32 },
 ];
 
 export const META_BY_ID: Record<string, LessonMeta> = Object.fromEntries(LESSON_META.map((m) => [m.id, m]));
