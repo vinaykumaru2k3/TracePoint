@@ -10,6 +10,21 @@ export function themeMetaColors(pref: string | null, bg: string, original: { lig
   return pref === "dark" || pref === "light" ? [bg, bg] : [original.light, original.dark];
 }
 
+/** A colour token is written `light-dark(light, dark)`, and a custom property reads back as that text, so pick the side by hand. */
+export function resolveLightDark(value: string, dark: boolean): string {
+  const v = value.trim();
+  const m = /^light-dark\((.*)\)$/s.exec(v);
+  if (!m) return v;
+  let depth = 0;
+  for (let i = 0; i < m[1].length; i++) {
+    const ch = m[1][i];
+    if (ch === "(") depth++;
+    else if (ch === ")") depth--;
+    else if (ch === "," && depth === 0) return (dark ? m[1].slice(i + 1) : m[1].slice(0, i)).trim();
+  }
+  return v;
+}
+
 const originals: { light?: string; dark?: string } = {};
 
 /** Keep the theme-color metas in step with the resolved theme, so the browser chrome matches data-theme. */
@@ -18,8 +33,9 @@ function syncThemeColor() {
   if (!light || !dark) return;
   originals.light ??= light.content;
   originals.dark ??= dark.content;
-  const bg = getComputedStyle(root()).getPropertyValue("--bg").trim();
-  const [l, d] = themeMetaColors(root().getAttribute("data-theme"), bg, { light: originals.light, dark: originals.dark });
+  const pref = root().getAttribute("data-theme");
+  const bg = resolveLightDark(getComputedStyle(root()).getPropertyValue("--bg"), pref === "dark");
+  const [l, d] = themeMetaColors(pref, bg, { light: originals.light, dark: originals.dark });
   light.content = l;
   dark.content = d;
 }

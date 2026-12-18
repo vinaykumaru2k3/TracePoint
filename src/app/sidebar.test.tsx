@@ -16,18 +16,11 @@ describe("folder colours", () => {
     expect(new Set(colors).size).toBe(colors.length);
     CURRICULUM.forEach((s) => expect(s.color).toBe(`var(--sec-${s.n})`));
   });
-  it("defines all ten tokens in each of the light, dark media and data-theme dark blocks", () => {
+  it("defines all ten tokens with a light and a dark value", () => {
     const css: string = readFileSync("src/design/tokens.css", "utf8");
-    const media = css.indexOf("@media (prefers-color-scheme: dark)");
-    const theme = css.indexOf(':root[data-theme="dark"] {');
-    expect(media).toBeGreaterThan(0);
-    expect(theme).toBeGreaterThan(media);
-    const blocks = { light: css.slice(0, media), media: css.slice(media, theme), theme: css.slice(theme) };
-    for (const [name, b] of Object.entries(blocks)) {
-      for (let i = 1; i <= 10; i++) {
-        const n = String(i).padStart(2, "0");
-        expect(b, `${name} --sec-${n}`).toContain(`--sec-${n}: #`);
-      }
+    for (let i = 1; i <= 10; i++) {
+      const n = String(i).padStart(2, "0");
+      expect(css, `--sec-${n}`).toMatch(new RegExp(`--sec-${n}: light-dark\\(#[0-9a-f]{6}, #[0-9a-f]{6}\\);`));
     }
   });
   it("hue-fills only the folder icon, keeps its outline ink, and swatch is square-ish", () => {
