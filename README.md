@@ -48,6 +48,8 @@ Keyboard controls in a lesson:
 | `npm test` | Runs the Vitest suite once (`vitest run`). |
 | `npm run build` | Typechecks, then runs `vite build` into `dist/`. |
 | `npm run preview` | Serves the built `dist/` locally. |
+| `npm run meta` | Rewrites the step counts in `src/lessons/meta.ts` after a generator change. |
+| `npm run check:code` | Compiles every lesson's Java, Python and C++ (CI runs it with `--strict`). |
 
 ## Architecture
 
@@ -67,7 +69,7 @@ The app shell picks the lesson and the step from the URL and renders that one sn
 
 ```mermaid
 flowchart LR
-  URL["URL #/lesson/step?in=…"] -->|"lessonId, step, input"| Page["LessonPage"]
+  URL["URL /lesson/step?in=…"] -->|"lessonId, step, input"| Page["LessonPage"]
   Registry["lessons/index.ts registry"] -->|"Lesson"| Page
   Page -->|"parse(text)"| Gen["lesson generate()"]
   Gen -->|"Step[]"| Page
@@ -85,7 +87,7 @@ flowchart LR
 
 | Path | Responsibility |
 |---|---|
-| [`src/main.tsx`](src/main.tsx) | Entry point. Applies the saved theme, mounts `App` inside a `HashRouter`. |
+| [`src/main.tsx`](src/main.tsx) | Entry point. Redirects old `#/` links, migrates stored data (`hooks/storage.ts`), applies the saved theme, then mounts `App` inside a `BrowserRouter`. |
 | [`src/app/`](src/app) | Shell and pages. `App` holds the routes, `TopNav`, the course sidebar and drawer, `SearchDialog`, `GuidePage` (folder guides), `TheoryView` (the theory tab), `LessonPage` (layout and the step URL) and `CodeCard` (language tabs, highlighted lines). |
 | [`src/engine/`](src/engine) | The lesson contract ([`types.ts`](src/engine/types.ts)), anchor parsing ([`anchors.ts`](src/engine/anchors.ts)) and the step player ([`usePlayer.ts`](src/engine/usePlayer.ts)). Nothing in here knows about any specific lesson. |
 | [`src/lessons/`](src/lessons) | One folder per lesson, plus the registry ([`index.ts`](src/lessons/index.ts)), the shared input parser (`parseOps.ts`), test helpers (`testkit.ts`), the shared sort kit (`sortkit.ts` state, metrics and trace builder; `SortScene.tsx` the array plus an aux row) and the contract test that covers every lesson (`lessons.test.ts`). |
@@ -98,11 +100,11 @@ flowchart LR
 
 How `lessons/` and `iso/` divide the work: a lesson's `Scene.tsx` decides *what* to draw from its own `state`. `iso/` decides *how* it looks and where the camera points.
 
-Two more routes show the reading layer: `#/guide/:sectionId` renders a folder guide, and `#/:lessonId/learn` renders a lesson's theory tab. `#/` opens the Foundations guide.
+Two more routes show the reading layer: `/guide/:sectionId` renders a folder guide, and `/:lessonId/learn` renders a lesson's theory tab. `/` opens the Foundations guide.
 
-### Data flow: opening `#/stack/5`
+### Data flow: opening `/stack/5`
 
-1. `HashRouter` matches `/:lessonId/:step` in [`App.tsx`](src/app/App.tsx) and renders `LessonPage`.
+1. `BrowserRouter` matches `/:lessonId/:step` in [`App.tsx`](src/app/App.tsx) and renders `LessonPage`.
 2. `LessonPage` looks up `stack` in `LESSON_BY_ID`. It reads the input from `?in=`, or uses the lesson's `defaultText` when there is none, and calls `lesson.parse(text)`.
 3. `lesson.generate(input)` returns the full `Step[]`. Step 5 in the URL is index 4, because URL steps are 1-based.
 4. `SceneFit` renders every step of the run off-screen once and reports a bounding `Box` for each step. `LessonPage` provides `boxes[idx]` through `CameraContext`.
@@ -112,12 +114,12 @@ Two more routes show the reading layer: `#/guide/:sectionId` renders a folder gu
 
 ### Key decisions
 
-- **HashRouter instead of BrowserRouter.** Routes live after `#`, so any static host serves the app with no rewrite rules. The cost is less tidy URLs.
+- **Clean paths, not hash routes.** `BrowserRouter` gives every lesson and step its own URL that search engines and link previews can read. `vercel.json` rewrites app paths to `index.html`, and old `/#/…` links are redirected on load. More in [docs/decisions.md](docs/decisions.md).
 - **Steps are pure snapshots, not a replayed log.** `generate()` precomputes every step, so jumping, going back and deep links are free, and generators are easy to unit-test. The cost is memory, which is small at lesson-sized inputs.
 - **Code highlights use named anchors, never line numbers.** One step drives three languages, and editing a code file doesn't break the highlights. `lessons.test.ts` checks that every anchor exists in all three languages.
 - **Scenes are isometric SVG, not WebGL or canvas.** SVG is crisp at any zoom, is styled by the same CSS tokens as the rest of the UI, and can be measured with `getBBox()` for the camera. The cost is that very large scenes would be slow, which lessons don't need.
 - **The camera frames each step but uses hysteresis.** Framing each step tightly made the scene "breathe" from step to step. `follow()` holds the shot, pans as little as possible, and zooms back in only when the drawing would grow by more than 1.25×. Don't simplify it back to plain per-step framing.
-- **Every colour is a token.** Light and dark themes, scene state fills (`--st-*`) and syntax colours all come from [`tokens.css`](src/design/tokens.css). Dark values appear twice, in `prefers-color-scheme` and in `[data-theme="dark"]`, so keep the two in step.
+- **Every colour is a token.** Light and dark themes, scene state fills (`--st-*`) and syntax colours all come from [`tokens.css`](src/design/tokens.css). Each colour is one `light-dark(light, dark)` value, and `color-scheme` (forced by `data-theme`) picks the side, so there is no second dark block to keep in step.
 
 ## Adding a lesson
 
@@ -129,11 +131,11 @@ Two more routes show the reading layer: `#/guide/:sectionId` renders a folder gu
    - `theory.ts`: the lesson's theory, which is required. A new section also needs a guide in `src/theory/guides/`.
    - `index.ts`: `defineLesson({ … })`, which covers input parsing, presets, metrics, the memory view and the checklist.
    - `generate.test.ts`: covers the generator's steps and return values. `testkit.ts` has `run`, `at` and `rets` helpers.
-3. Register the lesson in [`src/lessons/index.ts`](src/lessons/index.ts). It then appears in the course tree, and `lessons.test.ts` checks it automatically: default input parses, every anchor exists, the checklist is valid, and the lesson is in the curriculum.
-4. Run `npm run typecheck` and `npm test`.
+3. Register the lesson in [`src/lessons/index.ts`](src/lessons/index.ts) and add its row to [`src/lessons/meta.ts`](src/lessons/meta.ts) (`npm run meta` fills in the step count). It then appears in the course tree, and `lessons.test.ts` checks it automatically: default input parses, every anchor exists, the checklist is valid, and the lesson is in the curriculum.
+4. Run `npm run typecheck`, `npm test` and `npm run check:code`.
 
-Design rules for scenes and UI are in [CLAUDE.md](CLAUDE.md#design-rules). In short: a debugger look in warm graphite (espresso-tinted neutrals, one ember marker, JetBrains Mono throughout), a step timeline that fills up to the playhead, check badges and progress rings for finished and started lessons, colour only for state, text contrast of at least 4.5:1, and respect for reduced motion.
+Design rules for scenes and UI are in [docs/design-rules.md](docs/design-rules.md). In short: a debugger look in warm graphite (espresso-tinted neutrals, one ember marker, JetBrains Mono throughout), a step timeline that fills up to the playhead, check badges and progress rings for finished and started lessons, colour only for state, text contrast of at least 4.5:1, and respect for reduced motion.
 
 ## Deployment
 
-The site deploys to Vercel. Use framework preset **Vite**, build command `npm run build`, and output directory `dist`. Routing is hash-based, so the site needs no rewrites or `vercel.json`. Every merge to `main` deploys to production.
+The site deploys to Vercel. Use framework preset **Vite**, build command `npm run build`, and output directory `dist`. `vercel.json` holds the security headers and the rewrite that sends app paths to `index.html`. CI (`.github/workflows/ci.yml`) typechecks, tests, builds and compiles the reference code on every pull request. Every merge to `main` deploys to production.
