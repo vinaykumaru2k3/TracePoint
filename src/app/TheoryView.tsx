@@ -50,7 +50,7 @@ export default function TheoryView({ lesson, search }: { lesson: AnyLesson; sear
   const ref = useRef<HTMLDivElement>(null);
   useInk(ref, lesson.id);
   return (
-    <div className="prose theory" ref={ref}>
+    <div className="prose read theory" ref={ref}>
       <div className="band">
         <Part id="definition" title="Definition"><p className="lead"><Rich text={t.definition} /></p></Part>
         <Part id="analogy" title="Analogy"><Analogy text={t.analogy} /></Part>

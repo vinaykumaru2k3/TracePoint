@@ -81,7 +81,7 @@ function LessonRows({ guide, hooks, thumbs = false }: { guide: Guide; hooks: boo
           <li key={l.id}>
             {thumbs && <Thumb id={l.id} />}
             <span className="gl-text">
-              <Link to={`/${l.id}/learn`}>{l.name}</Link>
+              <Link className="gl-name" to={`/${l.id}/learn`}>{l.name}</Link>
               {hooks && guide.hooks[l.id] && <span className="hook"><Rich text={guide.hooks[l.id]} /></span>}
             </span>
           </li>
@@ -109,7 +109,7 @@ export function GuideView({ guide }: { guide: Guide }) {
   const ref = useRef<HTMLDivElement>(null);
   useInk(ref, guide.section);
   return (
-    <div className="prose" ref={ref}>
+    <div className="prose read" ref={ref}>
       <div className="band">
         <Part id="core" title="Core idea">
           <p className="lead"><Rich text={first} /></p>
@@ -173,7 +173,7 @@ export function GuideView({ guide }: { guide: Guide }) {
 
 function Notice({ sectionName }: { sectionName: string }) {
   return (
-    <div className="prose">
+    <div className="prose read">
       <section className="gpart">
         <h2 className="pane-title-label">Guide</h2>
         <p>The guide for {sectionName} arrives with its lessons. Until then, start with the <Link to="/guide/foundations">Foundations guide</Link>.</p>
@@ -225,8 +225,10 @@ export default function GuidePage({ progress, courseOpen, onCloseCourse, section
           {guide && live.length > 0 && (
             <div className="ghero-meta">
               {cta && <Link to={cta.to} className={introShown ? "btn" : "btn primary"}>{cta.label} <Icon name="right" size={13} /></Link>}
-              <span className="ghero-stat"><strong>{live.length}</strong> {live.length === 1 ? "lesson" : "lessons"}</span>
-              <span className="ghero-stat"><strong>{doneCount}</strong> complete</span>
+              <span className="ghero-stats">
+                <span className="ghero-stat"><strong>{live.length}</strong> {live.length === 1 ? "lesson" : "lessons"}</span>
+                <span className="ghero-stat"><strong>{doneCount}</strong> complete</span>
+              </span>
             </div>
           )}
         </div>

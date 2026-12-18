@@ -134,7 +134,7 @@ Two more routes show the reading layer: `/guide/:sectionId` renders a folder gui
 3. Register the lesson in [`src/lessons/index.ts`](src/lessons/index.ts) and add its row to [`src/lessons/meta.ts`](src/lessons/meta.ts) (`npm run meta` fills in the step count). It then appears in the course tree, and `lessons.test.ts` checks it automatically: default input parses, every anchor exists, the checklist is valid, and the lesson is in the curriculum.
 4. Run `npm run typecheck`, `npm test` and `npm run check:code`.
 
-Design rules for scenes and UI are in [docs/design-rules.md](docs/design-rules.md). In short: a debugger look in warm graphite (espresso-tinted neutrals, one ember marker, JetBrains Mono throughout), a step timeline that fills up to the playhead, check badges and progress rings for finished and started lessons, colour only for state, text contrast of at least 4.5:1, and respect for reduced motion.
+Design rules for scenes and UI are in [docs/design-rules.md](docs/design-rules.md). In short: a debugger look in warm graphite (espresso-tinted neutrals, one ember marker, JetBrains Mono for the machine and Source Serif 4 for reading prose in guides and theory tabs), a step timeline that fills up to the playhead, check badges and progress rings for finished and started lessons, colour only for state, text contrast of at least 4.5:1, and respect for reduced motion.
 
 ## Deployment
 

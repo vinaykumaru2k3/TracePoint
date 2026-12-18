@@ -93,6 +93,16 @@ export function linkLabel(k: { target: string; label: string }): string {
   return META_BY_ID[k.target]?.title || k.target;
 }
 
+/** A cost such as O(n + e) or O(α(n)) in running text. */
+const BIG_O = /(O\((?:[^()]|\([^()]*\))*\))/;
+
+/** Plain text with each cost kept whole: it never breaks inside, and reads in the face costs use elsewhere. */
+function Costs({ text }: { text: string }) {
+  const parts = text.split(BIG_O);
+  if (parts.length === 1) return <>{text}</>;
+  return <>{parts.map((p, i) => (i % 2 ? <span key={i} className="bigo">{p}</span> : <Fragment key={i}>{p}</Fragment>))}</>;
+}
+
 export function Rich({ text }: { text: Inline }) {
   return (
     <>
@@ -104,7 +114,7 @@ export function Rich({ text }: { text: Inline }) {
           const to = k.target.startsWith("guide:") ? `/guide/${k.target.slice(6)}` : `/${k.target}/learn`;
           return <Link key={i} to={to}>{linkLabel(k)}</Link>;
         }
-        return <Fragment key={i}>{k.v}</Fragment>;
+        return <Costs key={i} text={k.v} />;
       })}
     </>
   );
