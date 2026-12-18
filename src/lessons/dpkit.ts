@@ -84,7 +84,7 @@ export function parseInts(text: string, o: IntsOpts): ParseResult<number[]> {
 /** Parse "ABCD, BDC": exactly `count` words of letters, each at most maxLen long. Letters are upper-cased. */
 export function parseWords(text: string, o: { maxLen: number; count: number }): ParseResult<string[]> {
   const items = text.split(/[\s,;]+/).filter(Boolean);
-  if (items.length !== o.count) return { ok: false, error: `Type exactly ${o.count} word${o.count === 1 ? "" : "s"} separated by a comma, like "ABCD, BDC".` };
+  if (items.length !== o.count) return { ok: false, error: `Type exactly ${o.count} word${o.count === 1 ? "" : "s"} separated by a space or a comma, like "ABCD BDC".` };
   for (const w of items) {
     if (!/^[A-Za-z]+$/.test(w)) return { ok: false, error: `"${w}" has characters other than letters. Use letters only.` };
     if (w.length > o.maxLen) return { ok: false, error: `"${w}" is ${w.length} letters long. Keep each word to ${o.maxLen} letters or fewer so the table fits.` };

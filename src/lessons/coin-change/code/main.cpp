@@ -6,7 +6,7 @@ int fewestCoins(const vector<int>& coins, int amount) {
     int INF = amount + 1;
     vector<int> dp(amount + 1, INF);                      // @a coin.init
     dp[0] = 0;                                            // @a coin.base
-    for (int a = 1; a <= amount; a++) {                   // @a coin.loop
+    for (int a = 1; a <= amount; a++) {
         for (int c : coins) {
             if (c <= a && dp[a - c] + 1 < dp[a]) {        // @a coin.try
                 dp[a] = dp[a - c] + 1;                    // @a coin.take

@@ -2,7 +2,7 @@
 
 Interactive, step-through lessons for learning data structures and algorithms, styled like a debugger. The name comes from the debugger tracepoint: a spot where you record what happened. Here the learner records every operation, one step at a time.
 
-## Current state (milestone C1: predict mode)
+## Current state (cycle 2: C1 predict mode and C2 lesson check built)
 
 React 18 + Vite 5 + TypeScript (strict), react-router-dom 6 `HashRouter`, Vitest. Font: JetBrains Mono for everything (`--font`, with `--mono` pointing at it), self-hosted: `public/fonts/jetbrains-mono-latin-wght.woff2` (latin subset, variable weight, from the `@fontsource-variable/jetbrains-mono` devDependency; licence in `public/fonts/OFL.txt`), declared by `@font-face` at the top of `tokens.css` with `font-display: swap` and preloaded in `index.html` (`crossorigin`; the URL must match in both). The greek and latin-ext faces (`jetbrains-mono-greek-wght.woff2`, `jetbrains-mono-latin-ext-wght.woff2`) are not preloaded: `unicode-range` loads them on demand, and only the latin face is preloaded. `body` sets `font-size-adjust: from-font` so fallback text keeps the same size during the swap. No Google Fonts requests. Head and headers: `index.html` has the favicon (`public/favicon.svg`, the ember dot), `public/manifest.webmanifest`, two `theme-color` metas and a `noscript` line; `useTheme` keeps the metas in step with the resolved theme (`themeMetaColors`). `vercel.json` sets the security headers (strict CSP with no third-party origins, nosniff, DENY, COOP, Permissions-Policy; HSTS is left to Vercel) and `vite preview` serves the same headers, the dev server does not. `head.test.ts` guards them. Commands: `npm run dev`, `npm run typecheck`, `npm test`, `npm run build` (typecheck + vite build, output `dist/`, Vercel-ready).
 
@@ -10,9 +10,9 @@ Lessons done (M0–M5): all 10 sections, 49 lessons. Foundations: big-o-by-count
 
 The theory layer is in too: ten folder guides (one per section) and a theory tab for all 49 lessons.
 
-Cycle 2 has begun: C1 predict mode is built (every lesson asks "what happens next?" before some moves; see Predict mode below).
+Cycle 2: C1 predict mode is built (every lesson asks "what happens next?" before some moves; see Predict mode below). C2 lesson check is built and merged (PR #30): a check tab at `/:lessonId/check` (`app/CheckView.tsx`, questions from `check/build.ts`, results in `tracepoint-checks` via `useChecks`). C3 quiz hub is designed (`docs/specs/c3-quiz-hub.md`, plan in `docs/plans/`) but not built.
 
-Roadmap: M0 platform → M1 … M5 DP/advanced (done), one branch and PR each. Cycle 2: C1 predict-the-next-step (built), then quizzes and worked case studies per lesson.
+Roadmap: M0 platform → M1 … M5 DP/advanced (done), one branch and PR each. Cycle 2: C1 predict-the-next-step (built), C2 lesson check (built), C3 quiz hub (planned), then worked case studies per lesson.
 
 ## Layout of `src/`
 

@@ -8,7 +8,7 @@ import python from "./code/main.py?raw";
 import cpp from "./code/main.cpp?raw";
 import theory from "./theory";
 
-const FORMAT = 'Type two words of letters separated by a comma, like "AGCAT, GAC". Use - for an empty word.';
+const FORMAT = 'Type two words of letters separated by a space or a comma, like "AGCAT GAC". Use - for an empty word.';
 
 export default defineLesson<LcsInput, LcsState>({
   id: "lcs",
@@ -19,7 +19,7 @@ export default defineLesson<LcsInput, LcsState>({
   section: "dp",
 
   inputLabel: "two words",
-  inputHint: "Two words of letters, up to 6 letters each, separated by a comma. Use - for an empty word. Example: AGCAT, GAC.",
+  inputHint: "Two words of letters, up to 6 letters each, separated by a space or a comma. Use - for an empty word. Example: AGCAT GAC.",
   defaultText: "AGCAT GAC",
   presets: [
     { label: "AGCAT, GAC", text: "AGCAT GAC" },
