@@ -8,7 +8,7 @@ bool safe(const std::vector<int>& cols, int row, int c) {
     return true;
 }
 
-bool solve(int n, int row, std::vector<int>& cols) {   // @a nq.sig
+bool solve(int n, int row, std::vector<int>& cols) {
     if (row == n) return true;                          // @a nq.done
     for (int c = 0; c < n; c++) {                       // @a nq.loop
         if (safe(cols, row, c)) {                       // @a nq.safe

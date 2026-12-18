@@ -21,7 +21,7 @@ class Graph {
 
     boolean hasEdgeList(int u, int v) {                     // @a has.sig
         for (int x : adj.get(u)) {                          // @a has.step
-            if (x == v) return true;                        // @a has.hit
+            if (x == v) return true;
         }
         return false;                                       // @a has.miss
     }

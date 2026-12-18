@@ -5,7 +5,7 @@ class Queens {
         return true;
     }
 
-    static boolean solve(int n, int row, int[] cols) {     // @a nq.sig
+    static boolean solve(int n, int row, int[] cols) {
         if (row == n) return true;                          // @a nq.done
         for (int c = 0; c < n; c++) {                       // @a nq.loop
             if (safe(cols, row, c)) {                       // @a nq.safe

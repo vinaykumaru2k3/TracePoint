@@ -239,7 +239,7 @@ export default function GuidePage({ progress, courseOpen, onCloseCourse, section
     <div className="guide-side" key="side">
       <nav className="card guide-toc" aria-label="On this page">
         <div className="pane-title">On this page</div>
-        <ul>{PARTS.map(([id, t]) => <li key={id}><a href={`#/guide/${sectionId}`} onClick={(e) => { e.preventDefault(); document.getElementById(id)?.scrollIntoView({ block: "start" }); }}>{t}</a></li>)}</ul>
+        <ul>{PARTS.map(([id, t]) => <li key={id}><a href={`/guide/${sectionId}#${id}`} onClick={(e) => { e.preventDefault(); document.getElementById(id)?.scrollIntoView({ block: "start" }); }}>{t}</a></li>)}</ul>
       </nav>
       <section className="card guide-lessons" aria-label="Lessons here">
         <div className="pane-title">Lessons here</div>

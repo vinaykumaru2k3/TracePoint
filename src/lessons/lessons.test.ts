@@ -12,6 +12,12 @@ import { askCount, OPTION_MAX, predictAt } from "../engine/ask";
 import { checkText } from "../theory/check";
 import { run } from "./testkit";
 
+/** Inputs that reach code branches no preset shows, so every anchor tag is proven reachable (a tag no input reaches is dead and should go). */
+const COVERAGE: Record<string, string[]> = {
+  bst: ["search 5, delete 5, insert 1"],
+  "open-addressing": ["add 1, remove 8"],
+};
+
 describe.each(LESSONS.map((l) => [l.id, l] as const))("lesson %s", (_id, lesson) => {
   const texts = [lesson.defaultText, ...lesson.presets.map((p) => p.text)];
   const code = parseAll(lesson.code);
@@ -80,6 +86,11 @@ describe.each(LESSONS.map((l) => [l.id, l] as const))("lesson %s", (_id, lesson)
         for (const a of Object.keys(step.notes)) expect(step.anchors).toContain(a);
       }
     }
+  });
+
+  it("uses every anchor its code defines on some step of the default run, a preset or a coverage input", () => {
+    const used = new Set([...texts, ...(COVERAGE[lesson.id] ?? [])].flatMap((t) => run(lesson, t).flatMap((s) => s.anchors)));
+    expect(Object.keys(code.java.anchors).filter((a) => !used.has(a))).toEqual([]);
   });
 
   it("defines the same anchors in all three languages", () => {
